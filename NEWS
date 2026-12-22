@@ -44,6 +44,12 @@ NEWS in CEM version 1.1.32
   them in the matching and other functions failed
 * removed the duplicated definitions of reduce.var(), reduce.data() and
   collapse.data() from spacegraph.R
+* the vignette is now written in R Markdown (vignettes/cem.Rmd) and
+  built as HTML with knitr instead of Sweave/LaTeX; the text and the
+  examples are the same, the output reflects the fixes above. The
+  figures are generated when the vignette is built. knitr and
+  rmarkdown added to Suggests
+* README: added links to the vignette and installation instructions
 
 NEWS in CEM version 1.1.31
 * fixed vignette code
