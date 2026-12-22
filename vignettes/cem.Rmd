@@ -229,10 +229,11 @@ install.packages("cem")
 ```
 
 and CEM will install itself onto your system automatically from CRAN.
-You may alternatively load the beta test version as
+You may alternatively install the development version from GitHub as
 
 ```r
-install.packages("cem",repos="http://r.iq.harvard.edu", type="source") 
+install.packages("remotes")
+remotes::install_github("IQSS/cem")
 ```
 
 ## Loading CEM {#sec-load}

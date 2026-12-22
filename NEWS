@@ -50,6 +50,8 @@ NEWS in CEM version 1.1.32
   figures are generated when the vignette is built. knitr and
   rmarkdown added to Suggests
 * README: added links to the vignette and installation instructions
+* removed files no longer needed: jss.cls, the outdata*.csv files in
+  vignettes/ and a backup copy of k2k.R
 
 NEWS in CEM version 1.1.31
 * fixed vignette code
