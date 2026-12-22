@@ -1,7 +1,7 @@
 ---
 title: "CEM: Software for Coarsened Exact Matching"
 author:
-  - Stefano M. Iacus^[Institute for Quantitative Social Science, Harvard University, Cambridge MA, USA; siacus@iq.harvard.edu.]
+  - Stefano M. Iacus^[Institute for Quantitative Social Science, Harvard University, Cambridge MA, USA; smiacus@gmail.com.]
   - Gary King^[Institute for Quantitative Social Science, Harvard University, Cambridge MA, USA; <https://GKing.harvard.edu/>, king@harvard.edu.]
   - Giuseppe Porro^[DiDEC Dipartimento di Diritto, Economia e Culture, Università dell'Insubria, Como, Italy; giuseppe.porro@uninsubria.it.]
 date: "`r paste('Version', utils::packageVersion('cem'), '--', format(Sys.Date(), '%B %d, %Y'))`"
