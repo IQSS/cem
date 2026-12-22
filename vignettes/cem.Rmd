@@ -802,6 +802,8 @@ att(mat, re78 ~ treated + re74 , data = LL, model="forest")
 att(mat, Surv(time, status) ~ treated, data = mydata, model="cox")
 ```
 
+When the treatment has more than two categories and is stored as a factor, `att` compares each level with a control level, chosen with the argument `control.group`. By default (`multi="pairwise"`) each comparison uses its own CEM weights, computed on the units of the two groups in the strata that contain both, and the estimate is the effect of that level on the units that received it. With `multi="baseline"` a single model is estimated with the weights returned by `cem`, and all levels are compared with the `baseline.group` of `cem` on the population of that group. A numeric treatment with more than two values is instead used as a dose with a linear effect. These comparisons are available for the linear, logistic and Cox models; see the reference manual entry for `att`.
+
 All the above models run on the CEM matched subsamples, so the quantity of interest may change in case of non-homogeneous treatment effect.
 The option `extrapolate`, if set `TRUE`, extrapolates each of the above models also to the set of treated units not matched. In this case the quantity of interest is kept fixed but the estimation is more model dependent.
 

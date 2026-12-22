@@ -13,6 +13,34 @@ print.cem.att <- function(x,full=FALSE,...){
    else
     cat(sprintf("\n%s on CEM matched data:\n\n",x$mod.type))
 
+   if(!is.null(x$multi)){
+    if(x$multi=="pairwise")
+     cat(sprintf("Each level of `%s' is compared with the control level `%s' using the CEM\nweights of that comparison: the estimate is the effect of the level on the\nunits that received it (ATT).\n\n", x$treatment, x$reference))
+    else
+     cat(sprintf("Each level of `%s' is compared with the baseline group `%s' using the weights\nof cem(): all the estimates refer to the population of the baseline group.\n\n", x$treatment, x$reference))
+    if(identical(x$qoi, "hazard ratio")){
+     cat("The estimates are hazard ratios, not SATT.\n\nHazard ratios:\n")
+     print(t(x$hazard.ratio))
+     cat("\nLog hazard ratios:\n")
+    }
+    printCoefmat(t(x$att.model), has.Pvalue=TRUE)
+    cat("\n")
+    return(invisible(x))
+   }
+   if(isTRUE(x$dose) && x$treatment %in% colnames(x$att.model)){
+    tmp <- x$att.model[,x$treatment]
+    what <- if(identical(x$qoi, "hazard ratio")) "log hazard ratio" else "effect"
+    cat(sprintf("`%s' is used as a numeric dose: the estimate is the %s of a one-unit\nincrease of the treatment, not a SATT.\n\n", x$treatment, what))
+    if(identical(x$qoi, "hazard ratio")){
+     hr <- x$hazard.ratio[,x$treatment]
+     cat(sprintf("Hazard ratio per unit of treatment: %f (p.value=%f)\n95%% conf. interval: [%f, %f]\n", 
+      hr["Hazard ratio"], tmp["p-value"], hr["lower .95"], hr["upper .95"]))
+    }
+    cat(sprintf("Estimate per unit of treatment: %f (p.value=%f)\n95%% conf. interval: [%f, %f]\n\n", 
+     tmp["Estimate"], tmp["p-value"], tmp["Estimate"] + tmp["Std. Error"]*qnorm(0.025), 
+     tmp["Estimate"] + tmp["Std. Error"]*qnorm(0.975)))
+    return(invisible(x))
+   }
    if(identical(x$qoi, "hazard ratio")){
     cat("The estimate is a hazard ratio, not a SATT: a value below 1 means a lower\nhazard (longer survival) for the treated units, a value above 1 a higher one.\n\n")
     if(full || !(x$treatment %in% colnames(x$att.model))){
@@ -133,8 +161,10 @@ plot.cem.att <- function(x, obj, data, vars=NULL, plot=TRUE, ecolors,...){
 
 
 `att` <-
-function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000) 
+function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000,
+ multi=c("pairwise","baseline"), control.group=NULL) 
 {
+ multi <- match.arg(multi)
 
  mod.type <- NULL
  mod <- NULL
@@ -216,10 +246,6 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
     message(sprintf("Treatment variable `%s' recoded for estimation: `%s' = 0 (control), `%s' = 1 (treated)",
      obj$treatment, obj$g.names[1], obj$g.names[2]))
    }
-  } else {
-   if(!is.numeric(tr))
-    stop(sprintf("att() only handles treatments with two groups when the treatment is not numeric, but `%s' has %d groups (%s). Estimate the model directly on the matched data using the CEM weights, e.g. glm(formula, data = data, weights = obj$w)",
-     obj$treatment, obj$n.groups, paste(obj$g.names, collapse=", ")), call. = FALSE)
   }
 
   # logistic model: factor, character or logical outcomes are recoded to 0/1
@@ -231,6 +257,28 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
     if(is.character(y)) y <- factor(y)
     if(is.factor(y)) data[[response]] <- as.numeric(y != levels(y)[1])
     if(is.logical(y)) data[[response]] <- as.numeric(y)
+   }
+  }
+
+  # Treatments with more than two groups. The type of the variable in
+  # `data' tells how the treatment is used: a factor (or a character or
+  # logical variable) is a set of categories, each compared with a
+  # control level; a numeric variable is a dose with a linear effect.
+  dose <- FALSE
+  if(obj$n.groups > 2){
+   if(!is.numeric(tr))
+    return(att.multilevel(obj, formula, data, mod, mod.type, multi, control.group, extrapolate))
+   dose <- TRUE
+   message(sprintf("Treatment variable `%s' is numeric with %d values: it is used as a dose with a linear effect. Transform it with factor() to compare each level with a control level.",
+    obj$treatment, obj$n.groups))
+   if(mod %in% c("lm", "glm")){
+    if(extrapolate)
+     stop("`extrapolate = TRUE' is not available for treatments with more than two groups", call. = FALSE)
+    att.model <- t(att.fit(mod, formula, data, obj$w))
+    out <- list(att.model = att.model, tab=obj$tab, treatment=obj$treatment, extrapolate=extrapolate,
+     mod.type=mod.type, TE=NULL, dose=TRUE)
+    class(out) <- "cem.att"
+    return(out)
    }
   }
 
@@ -249,7 +297,7 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
    dimnames(att.model) <- list(c("Estimate", "Std. Error", "t value", "p-value"), rownames(cf))
 
    out <- list(att.model = att.model, tab=obj$tab, treatment=obj$treatment, extrapolate=extrapolate,
-    mod.type=mod.type, TE=NULL, qoi="hazard ratio", hazard.ratio=hazard.ratio(att.model))
+    mod.type=mod.type, TE=NULL, qoi="hazard ratio", hazard.ratio=hazard.ratio(att.model), dose=dose)
    class(out) <- "cem.att"
    return(out)
   }
@@ -551,7 +599,8 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
   
  est <- vector(n.cems, mode="list")
  for(i in 1:n.cems){ 
-  out <- att(obj[[i]], formula=formula, data = data[[i]], model=model, extrapolate=extrapolate)
+  out <- att(obj[[i]], formula=formula, data = data[[i]], model=model, extrapolate=extrapolate,
+   ntree=ntree, multi=multi, control.group=control.group)
   est[[i]] <- out
  }
 
@@ -593,6 +642,120 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
  
  out <- list(mult=est, att.model = att.model, treatment=obj[[1]]$treatment, extrapolate=extrapolate, mod.type=mod.type, TE=TE) 
  if(identical(est[[1]]$qoi, "hazard ratio")){
+  out$qoi <- "hazard ratio"
+  out$hazard.ratio <- hazard.ratio(att.model)
+ }
+ out$multi <- est[[1]]$multi
+ out$reference <- est[[1]]$reference
+ out$dose <- est[[1]]$dose
+ if(!is.null(out$multi))
+  colnames(out$att.model) <- colnames(est[[1]]$att.model)
+ class(out) <- "cem.att"
+ out
+}
+
+# Fits one model on the units with positive weights and returns the
+# table of coefficients with columns Estimate, Std. Error, t value, p-value
+att.fit <- function(mod, formula, data, w){
+ keep <- which(w > 0)
+ d <- data[keep, , drop=FALSE]
+ d$.cem.weights <- w[keep]
+ if(mod=="lm")
+  cf <- summary(do.call(lm, list(formula=formula, data=d, weights=as.name(".cem.weights"))))$coefficients
+ if(mod=="glm")
+  cf <- summary(do.call(glm, list(formula=formula, data=d, weights=as.name(".cem.weights"), family="binomial")))$coefficients
+ if(mod=="coxph"){
+  cf <- summary(do.call(coxph, list(formula=formula, data=d, weights=as.name(".cem.weights"), robust=TRUE)))$coefficients
+  se.col <- if("robust se" %in% colnames(cf)) "robust se" else "se(coef)"
+  cf <- cf[, c("coef", se.col, "z", "Pr(>|z|)"), drop=FALSE]
+ }
+ colnames(cf) <- c("Estimate", "Std. Error", "t value", "p-value")
+ cf
+}
+
+# CEM weights for the comparison of group `k' with the control group
+# `ctrl': only the units of the two groups are used and only the strata
+# containing both. The units of group k have weight 1 and the control
+# units are weighted to reproduce the distribution of group k across
+# strata, so that the comparison estimates the ATT for group k.
+pairwise.weights <- function(obj, k, ctrl){
+ g <- as.character(obj$groups)
+ s <- as.character(obj$strata)
+ w <- numeric(length(g))
+ ik <- which(g==k & !is.na(s))
+ ic <- which(g==ctrl & !is.na(s))
+ common <- intersect(s[ik], s[ic])
+ ik <- ik[s[ik] %in% common]
+ ic <- ic[s[ic] %in% common]
+ if(length(ik)==0)
+  return(w)
+ nk <- table(s[ik])
+ nc <- table(s[ic])
+ w[ik] <- 1
+ w[ic] <- as.numeric(nk[s[ic]]/nc[s[ic]]) * length(ic)/length(ik)
+ w
+}
+
+# att for treatments with more than two categories
+att.multilevel <- function(obj, formula, data, mod, mod.type, multi, control.group, extrapolate){
+ tr <- obj$treatment
+ if(!(mod %in% c("lm", "glm", "coxph")))
+  stop("for treatments with more than two groups att() implements the linear, the logistic and the Cox models only", call. = FALSE)
+ if(extrapolate)
+  stop("`extrapolate = TRUE' is not available for treatments with more than two groups", call. = FALSE)
+ if(!(tr %in% all.vars(formula[[length(formula)]])))
+  stop(sprintf("the treatment variable `%s' must appear in the right hand side of the formula", tr), call. = FALSE)
+ rows <- c("Estimate", "Std. Error", "t value", "p-value")
+
+ if(multi=="pairwise"){
+  # each level is compared with the control level using the CEM weights
+  # of that comparison: ATT of the level for the units of that level
+  ref <- if(is.null(control.group)) obj$g.names[1] else as.character(control.group)
+  if(!(ref %in% obj$g.names))
+   stop(sprintf("`control.group' must be one of the groups of the treatment: %s", paste(obj$g.names, collapse=", ")), call. = FALSE)
+  lev <- setdiff(obj$g.names, ref)
+  att.model <- matrix(NA, 4, length(lev), dimnames=list(rows, sprintf("%s vs %s", lev, ref)))
+  tab <- matrix(0, 2, length(lev), dimnames=list(c("Matched level", "Matched control"), colnames(att.model)))
+  weights <- vector(length(lev), mode="list")
+  names(weights) <- lev
+  for(j in seq_along(lev)){
+   w <- pairwise.weights(obj, lev[j], ref)
+   weights[[j]] <- w
+   tab[1, j] <- sum(w > 0 & obj$groups == lev[j])
+   tab[2, j] <- sum(w > 0 & obj$groups == ref)
+   if(tab[1, j]==0){
+    warning(sprintf("no stratum contains units of both `%s' and `%s': this comparison is not estimated", lev[j], ref), call. = FALSE)
+    next
+   }
+   d <- data
+   d[[tr]] <- as.numeric(obj$groups == lev[j])
+   cf <- att.fit(mod, formula, d, w)
+   if(!(tr %in% rownames(cf)))
+    stop(sprintf("the treatment variable must enter the formula as `%s'", tr), call. = FALSE)
+   att.model[, j] <- cf[tr, ]
+  }
+ } else {
+  # a single model with the weights of cem(): all levels are compared
+  # with the baseline group on the population of the baseline group
+  ref <- obj$baseline.group
+  if(!is.null(control.group) && !identical(as.character(control.group), ref))
+   warning(sprintf("with multi = \"baseline\" the reference level is the baseline group of cem(), `%s': `control.group' is ignored", ref), call. = FALSE)
+  lev <- setdiff(obj$g.names, ref)
+  d <- data
+  d[[tr]] <- factor(as.character(obj$groups), levels=c(ref, lev))
+  cf <- att.fit(mod, formula, d, obj$w)
+  cn <- paste(tr, lev, sep="")
+  if(!all(cn %in% rownames(cf)))
+   stop(sprintf("the treatment variable must enter the formula as `%s'", tr), call. = FALSE)
+  att.model <- t(cf[cn, , drop=FALSE])
+  dimnames(att.model) <- list(rows, sprintf("%s vs %s", lev, ref))
+  tab <- obj$tab
+  weights <- obj$w
+ }
+
+ out <- list(att.model = att.model, tab=tab, treatment=tr, extrapolate=FALSE, mod.type=mod.type,
+  TE=NULL, multi=multi, reference=ref, weights=weights)
+ if(mod=="coxph"){
   out$qoi <- "hazard ratio"
   out$hazard.ratio <- hazard.ratio(att.model)
  }

@@ -67,8 +67,20 @@ NEWS in CEM version 1.1.32
   output states that the estimate is a hazard ratio and not a SATT, and
   reports the hazard ratio with its confidence interval. The survival
   package is now imported (GitHub issue #25)
+* att() now handles treatments with more than two groups (GitHub
+  issue #18). If the treatment is a factor (or character/logical)
+  each level is compared with a control level: with multi="pairwise",
+  the default, each comparison uses its own CEM weights and estimates
+  the ATT of that level versus the control level chosen with the new
+  argument `control.group'; with multi="baseline" a single model is
+  estimated with the weights of cem() and all levels are compared with
+  the baseline group. Available for the linear, logistic and Cox
+  models. If the treatment is numeric it is used as a dose with a
+  linear effect, with a message; the output no longer labels this
+  estimate as a SATT and no stratum effects are returned
 * plot method for att(): informative error when the stratum-level
   treatment effects are not available
+* changed the e-mail address of the package maintainer
 * removed files no longer needed: jss.cls, the outdata*.csv files in
   vignettes/ and a backup copy of k2k.R
 

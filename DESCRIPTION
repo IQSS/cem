@@ -2,7 +2,7 @@ Package: cem
 Type: Package
 Title: Coarsened Exact Matching
 Version: 1.1.32
-Authors@R: c(person("Stefano M.", "Iacus", email = "siacus@iq.harvard.edu", role = c("aut", "cre")),
+Authors@R: c(person("Stefano M.", "Iacus", email = "smiacus@gmail.com", role = c("aut", "cre")),
 	person("Gary", "King", email = "king@harvard.edu", role = c("aut")),
 	person("Giuseppe", "Porro", email = "giuseppe.porro@uninsubria.it", role = c("aut")),
 	person("Richard", "Nielsen", email = "rnielsen@mit.edu", role = c("aut"))
@@ -11,7 +11,7 @@ Depends: tcltk, lattice
 Imports: MatchIt, combinat, randomForest, nlme, survival
 Suggests: Amelia(>= 1.2-0), knitr, rmarkdown
 VignetteBuilder: knitr
-Maintainer: Stefano M. Iacus <siacus@iq.harvard.edu>
+Maintainer: Stefano M. Iacus <smiacus@gmail.com>
 Description: Implementation of the Coarsened Exact Matching algorithm discussed 
 	along with its properties in *
   Iacus, King, Porro (2011) <DOI:10.1198/jasa.2011.tm09599>;

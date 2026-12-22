@@ -7,7 +7,8 @@
 An example of ATT estimation from CEM output
 }
 \usage{
-att(obj, formula, data, model="linear", extrapolate=FALSE, ntree=2000)
+att(obj, formula, data, model="linear", extrapolate=FALSE, ntree=2000,
+    multi=c("pairwise","baseline"), control.group=NULL)
 \method{plot}{cem.att}(x, obj, data, vars=NULL, plot=TRUE, ecolors, ...)
 \method{summary}{cem.att}(object, ...)
 }
@@ -18,6 +19,13 @@ att(obj, formula, data, model="linear", extrapolate=FALSE, ntree=2000)
   \item{model}{one model: \code{"linear"}, \code{"linear-RE"}, \code{"logit"}, \code{"rf"} or \code{"cox"}. See Details.}
   \item{extrapolate}{extrapolate the CEM restriced estimate to the whole data. Default = \code{FALSE}.}
   \item{ntree}{number of trees to generate in random forest model. Default = \code{2000}.}
+  \item{multi}{for treatments with more than two categories: \code{"pairwise"}
+   (the default) compares each level with the control level using the CEM
+   weights of that comparison; \code{"baseline"} compares all levels with the
+   baseline group of \code{cem} using the weights of \code{cem}. See Details.}
+  \item{control.group}{for treatments with more than two categories and
+   \code{multi="pairwise"}: the level of the treatment used as control.
+   By default, the first level.}
   \item{x}{the output from the \code{att} function}
   \item{vars}{a vector of variable names to be used in the parallel plots. By default all variables
     involved in data matching are used.}
@@ -66,7 +74,44 @@ estimation: the first group, in the order of the levels of
 group. A message reports the recoding. For \code{model = "logit"},
 factor, character and logical outcomes are recoded to 0/1, the first
 level being the failure. Non-numeric treatments with more than two
-groups are not handled by \code{att}.
+groups are handled as explained below.
+
+\bold{Treatments with more than two groups.} The type of the treatment
+variable in \code{data} tells how it is used.
+
+If the treatment is a \emph{factor} (or a character or logical
+variable), its levels are categories and each level is compared with a
+control level. Two types of comparison are available through the
+argument \code{multi}:
+\itemize{
+\item \code{multi="pairwise"} (the default): for each level \eqn{k}
+  other than the control level, chosen with \code{control.group}, only the
+  units of level \eqn{k} and the control units are used, in the strata
+  that contain both. The units of level \eqn{k} have weight 1 and the
+  control units are given the CEM weights of this comparison, so that the
+  estimate is the effect of level \eqn{k} versus the control on the units
+  that received level \eqn{k}, i.e. an ATT. Each comparison has its own
+  matched units, reported in the output; a stratum does not need to
+  contain units of all the groups to be used.
+\item \code{multi="baseline"}: a single model is estimated with the
+  weights returned by \code{cem}, which uses only the strata containing
+  units of all groups and weights every group to reproduce the
+  distribution of the \code{baseline.group} of \code{cem} across strata.
+  Each level is compared with the baseline group and all the estimates
+  refer to the population of the baseline group.
+}
+In both cases the output is a table with one row per comparison. Only
+the linear, logistic and Cox models are implemented, without
+extrapolation, and the treatment must enter the formula with its name,
+e.g. \code{y ~ T + age}. The weights used are returned in the element
+\code{weights} of the output.
+
+If the treatment is \emph{numeric} with more than two values, it is used
+as a dose with a linear effect: the estimate is the effect of a one-unit
+increase of the treatment, obtained with the weights of \code{cem}, and
+it is not a SATT. To compare the levels with a control level instead,
+transform the variable with \code{factor} in the data passed to
+\code{att}; there is no need to run \code{cem} again.
 
 In the case of multiply imputed datasets, the model is applied to each
 single matched data and the ATT and is the standard error estimated
@@ -159,6 +204,20 @@ LLs$status <- as.numeric(event <= censor)
 mat.s <- cem(treatment="treated", data=LLs, drop=c("re78","time","status"))
 # the output reports a hazard ratio, not a SATT
 att(mat.s, Surv(time, status) ~ treated, data=LLs, model="cox")
+
+# Treatment with three levels: LL has a binary treatment, so we
+# simulate one for illustration
+set.seed(123)
+LLm <- LL
+LLm$program <- factor(sample(c("none","short","long"), nrow(LLm), replace=TRUE),
+  levels=c("none","short","long"))
+mat.m <- cem(treatment="program", data=LLm, drop=c("re78","treated"),
+  baseline.group="none")
+# each level versus the control level "none", with the CEM weights
+# of each comparison (ATT of each level)
+att(mat.m, re78 ~ program, data=LLm, control.group="none")
+# all levels versus the baseline group of cem(), with the weights of cem()
+att(mat.m, re78 ~ program, data=LLm, multi="baseline")
 
 # example with missing data
 # using multiply imputated data
