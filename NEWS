@@ -1,3 +1,11 @@
+NEWS in CEM version 1.1.32
+* cem() no longer fails with "subscript out of bounds" when no
+  stratum contains units from all treatment groups: it now returns
+  a `cem.match' object with zero matched units and zero weights and
+  emits a warning (GitHub issue #4)
+* att() stops with an informative error when the matching solution
+  contains no matched units
+
 NEWS in CEM version 1.1.31
 * fixed vignette code
 

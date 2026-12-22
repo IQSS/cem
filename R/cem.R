@@ -46,6 +46,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
                k2k=k2k, method=method, mpower=mpower, 
 			   verbose = verbose, baseline.group=baseline.group,
        keep.all=keep.all)
+     warn.no.match(mat)
  	 if(eval.imbalance & !is.null(treatment) & length(which(mat$matched==TRUE)>0))
 	  mat$imbalance <- imbalance(mat$groups, data=L1data, drop=mat$drop, breaks=L1.breaks,
 	                  weights=mat$w, grouping=L1.grouping)
@@ -183,7 +184,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
     }
 
 
-	if(eval.imbalance  & !is.null(treatment)){
+	if(eval.imbalance  & !is.null(treatment) && any(list.obj[[1]]$matched)){
     avg.data <- datalist[[1]]
     nv <- length(colnames(datalist[[1]]))
     for(j in 1:nv){ 
@@ -214,7 +215,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
             k2k=k2k, method=method, mpower=mpower, verbose = verbose,
               baseline.group=baseline.group,keep.all=keep.all)
     unique <- FALSE
-	if(eval.imbalance & !is.null(treatment))
+	if(eval.imbalance & !is.null(treatment) && any(list.obj[[i]]$matched))
 	  list.obj[[i]]$imbalance <- imbalance(list.obj[[i]]$groups, data=L1datalist[[i]], drop=list.obj[[i]]$drop, breaks=L1.breaks,
 	                  weights=list.obj[[i]]$w, grouping=L1.grouping)
     list.obj[[i]]$grouping <- grouping
@@ -223,6 +224,13 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
   
   }
   
+   if(unique){
+    warn.no.match(list.obj[[1]])
+   } else {
+    empty <- which(sapply(list.obj, function(x) !is.null(x$matched) && !any(x$matched)))
+    if(!is.null(treatment) && length(empty)>0)
+     warning(sprintf("No matched units found in dataset(s) %s of `datalist': no stratum contains units from all treatment groups. All weights are set to zero for these datasets.", paste(empty, collapse=", ")), call. = FALSE)
+   }
    names(list.obj) <- sprintf("match%d",1:nd)
    class(list.obj) <- c("cem.match.list", "list")
    list.obj$unique <- unique

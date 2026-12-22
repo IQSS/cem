@@ -95,6 +95,10 @@ cem.weights <- function (obj)
     bgn <- sprintf("G%s",obj$baseline.group)
     
     w <- rep(0, obj$n)
+    # no stratum contains units from all groups: nothing is matched,
+    # all weights are zero
+    if (!is.null(obj$treatment) && all(is.na(obj$mstrata)))
+        return(w)
     if (!is.null(obj$treatment)) {
         tmp <- table(obj$mstrata, obj$groups)
         wh <- t((sapply(1:NROW(tmp), function(x) tmp[x,bg]/tmp[x,]) * (obj$tab["Matched",]/obj$tab["Matched", bgn]))) 
@@ -144,3 +148,11 @@ find.strata <- function(obj){
  list(mstrata=mstrata, mstrataID=unique(na.omit(mstrata)))
 }
 
+
+
+# warns the user when the matching solution is empty
+warn.no.match <- function(obj){
+ if(!is.null(obj$treatment) && !is.null(obj$matched) && !any(obj$matched))
+  warning("No matched units found: no stratum contains units from all treatment groups. All weights are set to zero. Try matching on fewer variables or using a coarser coarsening (see arguments `cutpoints' and `grouping').", call. = FALSE)
+ invisible(NULL)
+}

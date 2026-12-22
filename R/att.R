@@ -119,6 +119,16 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
  if((class(obj)[1] != "cem.match") && (class(obj)[1] != "cem.match.list"))
   stop("Argument `obj' must be a `cem.match' or `cem.match.list' object") 
 
+ # nothing to estimate if the matching solution is empty
+ no.match <- function(x) !is.null(x$matched) && !any(x$matched)
+ if(class(obj)[1] == "cem.match"){
+  if(no.match(obj))
+   stop("the `cem.match' object contains no matched units: the ATT cannot be estimated", call. = FALSE)
+ } else {
+  if(any(sapply(obj[names(obj) != "unique"], no.match)))
+   stop("the `cem.match.list' object contains solutions with no matched units: the ATT cannot be estimated", call. = FALSE)
+ }
+
  mods <- c("linear", "lm", "lme", "linear-RE", "logit", "logistic", "rf", "forest")
  if(!(model %in% mods))
   stop(sprintf("model `%s' not yet implemented",model))
