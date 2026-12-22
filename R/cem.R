@@ -21,6 +21,10 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
 	method=NULL, mpower=2, L1.breaks = NULL, L1.grouping = NULL, 
     verbose = 0, baseline.group="1",keep.all=FALSE)
 {
+    # character variables are treated as factors
+    data <- char2factor(data)
+    if(!is.null(datalist) && is.list(datalist) && !is.data.frame(datalist))
+     datalist <- lapply(datalist, char2factor)
     L1data <- data
 	L1datalist <- datalist
     if(k2k)  keep.all <- TRUE

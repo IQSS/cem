@@ -6,6 +6,7 @@ M=250, raw.profile=NULL, keep.weights=FALSE, verbose=1)
     if (!is.null(raw.profile) & !inherits(raw.profile, "L1profile"))
 	 stop("raw.profile must be of class `L1profile'")
 
+    data <- char2factor(data)
     gn <- NULL
     if (!is.null(grouping) & !is.null(names(grouping))) {
         gn <- names(grouping)

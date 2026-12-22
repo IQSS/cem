@@ -8,6 +8,7 @@ use.coarsened = TRUE, eval.imbalance=TRUE, use.weights=FALSE,...)
 	stop("obj must be of class `cem.match'")
     if(is.null(obj$X))
     stop("run cem with argument keep.all=TRUE")
+    data <- char2factor(data)
     L1data <- NULL
     if(eval.imbalance)
 	L1data <- data

@@ -25,9 +25,44 @@ function(x, breaks){
 		 x <- as.numeric(x) 
 	 }
 	} else {
+	  # character variables are treated as factors: as.numeric()
+	  # of a character vector would return only NA's
+	  if(is.character(x))
+	   x <- factor(x)
 	  x <- as.numeric(x) 
 	}
 	return(list(x=x, breaks=breaks)) 
+}
+
+# transforms the character variables of a data.frame into factors,
+# so that they are handled as categorical variables everywhere
+char2factor <- function(data){
+ if(!is.data.frame(data))
+  return(data)
+ for(i in seq_len(NCOL(data))){
+  if(is.character(data[[i]]))
+   data[[i]] <- factor(data[[i]])
+ }
+ data
+}
+
+# transforms the factor/character variables in `vars' to numeric
+# for the calculation of distances: the values of the levels are
+# used if they are numbers, the integer codes of the levels otherwise
+factor2numeric <- function(data, vars, what="k2k"){
+ idf <- which(sapply(vars, function(v) is.factor(data[[v]]) | is.character(data[[v]])))
+ if(length(idf)>0){
+  cat(sprintf("\nTransforming factor/charater variable to numeric to calculate distance in %s matching...\n", what))
+  for(v in vars[idf]){
+   x <- factor(data[[v]])
+   lv <- suppressWarnings(as.numeric(levels(x)))
+   if(any(is.na(lv)))
+    data[[v]] <- as.numeric(x)
+   else
+    data[[v]] <- lv[x]
+  }
+ }
+ data
 }
 
 reduce.data <- function(data, breaks=NULL, collapse=FALSE){

@@ -30,8 +30,20 @@ NEWS in CEM version 1.1.32
   variables fell into a single bin and their L1 was reported as 0.
   The multivariate L1 and the other univariate statistics were
   not affected (GitHub issue #1)
-* k2k(): fixed the transformation of factor/character variables to
-  numeric, which was applied to the wrong columns
+* att(): p-values are now two-sided also for negative estimates
+  (they were between 1 and 2) for model="linear-RE", model="rf",
+  extrapolate=TRUE and multiply imputed data; with extrapolate=TRUE
+  the t value is now the estimate divided by the reported standard
+  error. Thanks to Charles Coverdale (GitHub pull request #26)
+* k2k() and pair(): fixed the transformation of factor/character
+  variables to numeric, which was applied to the wrong columns
+* character variables are now treated as factors in cem(), imbalance(),
+  L1.meas(), L1.profile(), relax.cem(), shift.cem(), imbspace(),
+  cemspace() and pair(). They were transformed into missing values
+  (with a "NAs introduced by coercion" warning), so that cem() ignored
+  them in the matching and other functions failed
+* removed the duplicated definitions of reduce.var(), reduce.data() and
+  collapse.data() from spacegraph.R
 
 NEWS in CEM version 1.1.31
 * fixed vignette code

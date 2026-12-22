@@ -7,6 +7,7 @@ weights, plot = TRUE, add = FALSE, col = "red",
 lty = 1, M=100, useCP=NULL, grouping=NULL, progress=TRUE,
 verbose=1) 
 {
+    data <- char2factor(data)
     if (min.cut < 2) min.cut <- 2
     min.cut <- as.integer(min.cut)
     max.cut <- as.integer(max.cut)

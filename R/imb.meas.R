@@ -1,4 +1,5 @@
 L1.meas <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = NULL){
+  data <- char2factor(data)
   if(!is.null(drop)){
    drop <- unique(drop)
    dropped <- match(drop, colnames(data))
@@ -112,6 +113,7 @@ weights, grouping = NULL)
 imbalance <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = NULL){
  if (!is.data.frame(data))
         stop("Data must be a dataframe", call. = FALSE)
+ data <- char2factor(data)
 
   if(!is.null(drop)){
    drop <- unique(drop)

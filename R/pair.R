@@ -3,15 +3,8 @@ pair <- function(obj, data, method=NULL, mpower=2, verbose=1){
 		strataID <- unique(obj$strata)
 		reservoir <- NULL	
 		
-		cl <- unlist(lapply(data, class))
-		anyF <- any(cl %in% c("character","factor"))
-		if(anyF){
-		  cat("\nTransforming factor/charater variable to numeric to calculate distance in pair matching...\n")
-		  idf <- which(cl %in% c("character","factor"))
-		  for(i in 1:length(idf)){
-		    data[,idf[i]] <- as.numeric(as.character(data[,i]))
-		  }
-		}
+		if(!is.null(method))
+		  data <- factor2numeric(data, obj$vars, "pair")
 		for(i in strataID){
 		 idx <- which(obj$strata==i)
 		 n <- length(idx)
