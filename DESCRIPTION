@@ -12,12 +12,12 @@ Imports: MatchIt, combinat, randomForest, nlme, survival
 Suggests: shiny, Amelia(>= 1.2-0), knitr, rmarkdown, testthat (>= 3.0.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Maintainer: Stefano M. Iacus <smiacus@gmail.com>
-Description: Implementation of the Coarsened Exact Matching algorithm discussed 
-	along with its properties in *
-  Iacus, King, Porro (2011) <DOI:10.1198/jasa.2011.tm09599>;
-	Iacus, King, Porro (2012) <DOI:10.1093/pan/mpr013> and
-	Iacus, King, Porro (2019) <DOI:10.1017/pan.2018.29>.
+Description: Implementation of the Coarsened Exact Matching algorithm discussed
+	along with its properties in
+	Iacus, King, Porro (2011) <doi:10.1198/jasa.2011.tm09599>;
+	Iacus, King, Porro (2012) <doi:10.1093/pan/mpr013> and
+	Iacus, King, Porro (2019) <doi:10.1017/pan.2018.29>.
 License: GPL-2
-URL: https://gking.harvard.edu/cem
+URL: https://gking.harvard.edu/cem, https://github.com/IQSS/cem
+BugReports: https://github.com/IQSS/cem/issues
 
