@@ -15,8 +15,10 @@ Documentation
 
 The package vignette, *CEM: Software for Coarsened Exact Matching*, is a complete user's guide with worked examples:
 
-* source on GitHub: [vignettes/cem.Rmd](vignettes/cem.Rmd) (code without output);
-* with the output of all the examples: run `vignette("cem")` in R after installing the package, or see the vignette listed on the [CRAN page of the package](https://CRAN.R-project.org/package=cem).
+* read it here on GitHub, with the output and the figures of all the examples: [docs/cem.md](docs/cem.md);
+* in R, after installing the package: `vignette("cem")`.
+
+The source of the vignette is [vignettes/cem.Rmd](vignettes/cem.Rmd); [docs/cem.md](docs/cem.md) is generated from it with `Rscript docs/render.R`.
 
 Installation
 ------------
