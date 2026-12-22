@@ -300,7 +300,11 @@ features, which are described in this vignette where relevant:
 - the $\mathcal L_1$ measure of each numerical variable reported by
   `imbalance` is now computed correctly (the multivariate measure was
   not affected), see Section [Basic Evaluation and Analysis of Unmatched
-  Data](#s-basic).
+  Data](#s-basic);
+- the package no longer requires Tcl/Tk, and the space of matching
+  solutions produced by `imbspace` and `spacegraph` can also be explored
+  in the browser with the new functions `imbspace.shiny` and
+  `spacegraph.shiny`, see their help page.
 
 The complete list of changes is in the file `NEWS` of the package.
 
@@ -350,8 +354,6 @@ require(cem)
 ```
 
     Loading required package: cem
-
-    Loading required package: tcltk
 
     Loading required package: lattice
 

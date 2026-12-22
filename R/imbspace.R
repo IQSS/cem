@@ -37,6 +37,25 @@ M=250, raw.profile=NULL, verbose=1)
 		}
 	}
 
+    if (is.null(data) || !is.data.frame(data))
+	stop("`data' must be the data frame used to obtain `obj'")
+    if (nrow(data) != length(obj$strata))
+	stop(sprintf("`data' has %d rows but the matching solution in `obj' was obtained on %d observations: please pass the same data used in cem()", nrow(data), length(obj$strata)))
+    if (!all(obj$vars %in% colnames(data)))
+	stop(sprintf("variable(s) %s used in the matching solution are not in `data'",
+		paste(sQuote(setdiff(obj$vars, colnames(data))), collapse=", ")))
+    # the coarsened data are stored in `obj' only when cem() is run with
+    # keep.all=TRUE: otherwise they are obtained again from the data and
+    # the cutpoints of the matching solution
+    if (is.null(obj$X)) {
+	X <- data[, obj$vars, drop = FALSE]
+	for (v in obj$vars)
+	    X[[v]] <- reduce.var(X[[v]], obj$breaks[[v]])$x
+	if (!identical(cem.match(data = X, verbose = 0)$strata, obj$strata))
+	    stop("cannot reconstruct the coarsened data of the matching solution from `data': please run cem() with argument keep.all=TRUE")
+	obj$X <- X
+    }
+
     vnames <- obj$vars
     nv <- length(vnames)
     v.num <- 1:nv
@@ -139,7 +158,7 @@ M=250, raw.profile=NULL, verbose=1)
     k <- 1
     K.tab <- 3
     adv <- 0
-	pb <- txtProgressBar(min = 1, max = n.relax, initial = 1, style = 3)
+	pb <- txtProgressBar(min = 0, max = n.relax, initial = 0, style = 3)
 
     for (r in 1:n.relax) {
 		setTxtProgressBar(pb, r)
