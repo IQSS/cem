@@ -1,11 +1,12 @@
 \name{k2k}
 \alias{k2k}
-\title{Reduction to k2k Matching}
+\title{Reduction to k2k or 1:k Matching}
 \description{
-Reduces a CEM output to a k2k matching
+Reduces a CEM output to a k2k matching or, more generally, to a
+matching with a fixed ratio of 1 to \code{ratio} units
 }
 \usage{
-k2k(obj, data, method=NULL, mpower=2, verbose=0)
+k2k(obj, data, method=NULL, mpower=2, verbose=0, ratio=1)
 }
 \arguments{
   \item{obj}{an object as output from \code{cem}}
@@ -13,6 +14,9 @@ k2k(obj, data, method=NULL, mpower=2, verbose=0)
   \item{method}{distance method to use in \code{k2k} matching. See Details.}
   \item{mpower}{power of the Minkowski distance. See Details.}
   \item{verbose}{controls level of verbosity. Default=0.}
+  \item{ratio}{positive integer: number of units of the other group matched
+  to each unit of the baseline group. Default=1, i.e. \code{k}-to-\code{k}
+  matching. See Details.}
 }
 \details{
 This function transforms a typical \code{cem} matching solution
@@ -31,11 +35,33 @@ distance the power can be specified via the argument \code{mpower}'.
 For more information on \code{method != NULL}, refer to
 \code{\link{dist}} help page.
 
-After \code{k2k} the weights of each matched observation are set to unity. Please notice that option \code{keep.all=TRUE} must be used in \code{cem} calls
+With \code{ratio} greater than 1 the solution is reduced to a 1:\code{ratio}
+match: inside each stratum, every retained unit of the baseline group
+(the argument \code{baseline.group} of \code{cem}, by default the treated
+units) is matched to exactly \code{ratio} units of the other group. For
+example, \code{ratio=5} gives 1 treated unit to 5 control units. A stratum
+with \eqn{n_b} baseline units and \eqn{n_o} units of the other group
+contributes \eqn{\min(n_b, \lfloor n_o/\code{ratio} \rfloor)}{min(n_b, floor(n_o/ratio))}
+matched sets; strata with fewer than \code{ratio} units of the other group
+are dropped, so a large \code{ratio} can discard many units. The matched
+sets are formed by greedy nearest neighbor matching on the chosen distance
+(at random if \code{method=NULL}).
+
+After \code{k2k} the weights of each matched observation are set to unity:
+since the ratio is the same in all strata, no weights are needed in the
+subsequent analyses. Please notice that option \code{keep.all=TRUE} must be used in \code{cem} calls
 otherwise \code{k2k} will not work.
+
+The matched sets are returned in the element \code{k2k.sets} of the output:
+a vector with one entry per observation containing the number of the matched
+set the unit belongs to, or \code{NA} for units not retained. Units with the
+same number are matched together, so \code{split(rownames(data), obj$k2k.sets)}
+lists the units of each set.
 }
 \value{
-  \item{obj}{an object of class \code{cem.match}}
+  \item{obj}{an object of class \code{cem.match}, with the additional
+  elements \code{k2k.sets} (the matched set of each observation) and
+  \code{k2k.ratio}}
 }
 \references{
 Iacus, King, Porro (2011) \doi{10.1198/jasa.2011.tm09599}
@@ -64,6 +90,16 @@ mat2$k2k
 
 # ATT estimate after k2k
 att(mat2, re78 ~ treated, data=LL)
+
+# 1:2 matching: each treated unit is matched to the 2 nearest
+# control units of its stratum (coarser bins give larger strata)
+mat0 <- cem(treatment="treated", data=LL, drop="re78", keep.all=TRUE,
+ cutpoints=list(age=3, education=3, re74=2, re75=2))
+mat3 <- k2k(mat0, LL, "euclidean", ratio=2)
+mat3
+
+# the units of the first three matched sets
+head(split(rownames(LL), mat3$k2k.sets), 3)
 }
 \keyword{multivariate}
 \keyword{datagen}

@@ -1,7 +1,7 @@
 `cem.main` <-
 function (treatment=NULL, data, cutpoints = NULL,  drop=NULL, 
     k2k=FALSE, method=NULL, mpower=2, verbose = 0,
-    baseline.group,keep.all=TRUE)
+    baseline.group,keep.all=TRUE, k2k.ratio=1)
 {
    if (is.null(data)) 
         stop("Dataframe must be specified", call. = FALSE)
@@ -89,7 +89,7 @@ function (treatment=NULL, data, cutpoints = NULL,  drop=NULL,
 	obj$w <- cem.weights(obj)
 	class(obj) <- "cem.match"
 	if(k2k)
-	 obj <- k2k(obj, rawdata, method=method, mpower=mpower, verbose=verbose)
+	 obj <- k2k(obj, rawdata, method=method, mpower=mpower, verbose=verbose, ratio=k2k.ratio)
 	return(invisible(obj))
 }
 

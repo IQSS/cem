@@ -720,6 +720,20 @@ mat2$k2k
 Alternatively, we can produce the same result in one step by adding
 the `k2k=TRUE` option to the original `cem` call.
 
+The same function produces matches with a fixed ratio of one treated
+unit to several control units: with the argument `ratio`, each treated
+unit retained is matched to exactly `ratio` control units of its
+stratum (in `cem`, the argument is `k2k.ratio`).  Strata without
+enough control units are dropped, so the larger the ratio the fewer
+the units retained.  The element `k2k.sets` of the output identifies
+the matched sets: units with the same number are matched together.
+
+```{r}
+mat5 <- k2k(mat, Le, "euclidean", ratio=2)
+mat5
+head(split(rownames(Le), mat5$k2k.sets), 3)
+```
+
 ## Estimating the Causal Effect from `cem` output
 
 Using the output from `cem`, we can estimate SATT via the

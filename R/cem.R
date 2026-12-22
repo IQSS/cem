@@ -19,7 +19,7 @@ group.var <- function(x, groups){
 function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,  
     grouping = NULL, drop=NULL, eval.imbalance = FALSE, k2k=FALSE,  
 	method=NULL, mpower=2, L1.breaks = NULL, L1.grouping = NULL, 
-    verbose = 0, baseline.group="1",keep.all=FALSE)
+    verbose = 0, baseline.group="1",keep.all=FALSE, k2k.ratio=1)
 {
     # character variables are treated as factors
     data <- char2factor(data)
@@ -49,7 +49,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
      mat <- cem.main(treatment=treatment, data=data, cutpoints = cutpoints,  drop=drop, 
                k2k=k2k, method=method, mpower=mpower, 
 			   verbose = verbose, baseline.group=baseline.group,
-       keep.all=keep.all)
+       keep.all=keep.all, k2k.ratio=k2k.ratio)
      warn.no.match(mat)
  	 if(eval.imbalance & !is.null(treatment) & length(which(mat$matched==TRUE)>0))
 	  mat$imbalance <- imbalance(mat$groups, data=L1data, drop=mat$drop, breaks=L1.breaks,
@@ -90,7 +90,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
     rownames(bigdata) <- 1:(dim(bigdata)[1])
 	mat <- cem.main(treatment=treatment, data=bigdata, cutpoints = cutpoints,  drop=drop, 
                k2k=k2k, method=method, mpower=mpower, 
-			   verbose = verbose, baseline.group=baseline.group,keep.all=keep.all)
+			   verbose = verbose, baseline.group=baseline.group,keep.all=keep.all, k2k.ratio=k2k.ratio)
 	
 	for(i in 1:nd){
      all <- c(1:n + (i-1)*n )
@@ -137,7 +137,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
     class(obj) <- "cem.match"
     if (k2k) 
         obj <- k2k(obj, data=datalist[[i]], method = method, mpower = mpower, 
-            verbose = verbose)
+            verbose = verbose, ratio = k2k.ratio)
     if (!is.null(treatment)) 
         tab <- cem.summary(obj = obj, verbose = verbose)
     obj$tab <- tab
@@ -217,7 +217,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
    for(i in 1:nd){
     list.obj[[i]] <- cem.main(treatment=treatment, data=datalist[[i]], cutpoints = cutpoints,  drop=drop, 
             k2k=k2k, method=method, mpower=mpower, verbose = verbose,
-              baseline.group=baseline.group,keep.all=keep.all)
+              baseline.group=baseline.group,keep.all=keep.all, k2k.ratio=k2k.ratio)
     unique <- FALSE
 	if(eval.imbalance & !is.null(treatment) && any(list.obj[[i]]$matched))
 	  list.obj[[i]]$imbalance <- imbalance(list.obj[[i]]$groups, data=L1datalist[[i]], drop=list.obj[[i]]$drop, breaks=L1.breaks,

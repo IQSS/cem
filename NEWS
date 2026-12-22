@@ -50,6 +50,11 @@ NEWS in CEM version 1.1.32
   figures are generated when the vignette is built. knitr and
   rmarkdown added to Suggests
 * README: added links to the vignette and installation instructions
+* k2k() has a new argument `ratio' (`k2k.ratio' in cem()) to reduce
+  a CEM solution to a 1:ratio match, e.g. 1 treated unit to 5 control
+  units, inside each stratum. The matched sets are returned in the new
+  element `k2k.sets' of the output, also for the default 1:1 case.
+  Results for ratio=1 are unchanged (GitHub issue #9)
 * removed files no longer needed: jss.cls, the outdata*.csv files in
   vignettes/ and a backup copy of k2k.R
 

@@ -8,7 +8,7 @@ Implementation of Coarsened Exact Matching
 cem(treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,  
     grouping = NULL, drop=NULL, eval.imbalance = FALSE, k2k=FALSE,  
 	method=NULL, mpower=2, L1.breaks = NULL, L1.grouping = NULL, 
-    verbose = 0, baseline.group="1",keep.all=FALSE)
+    verbose = 0, baseline.group="1",keep.all=FALSE, k2k.ratio=1)
 }
 \arguments{
   \item{treatment}{character, name of the treatment variable}
@@ -32,6 +32,9 @@ cem(treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
    of the L1 measure not in matching.}
   \item{verbose}{controls level of verbosity. Default=0.}
   \item{keep.all}{if \code{FALSE} the coarsened dataset is not returned. Default=\code{FALSE}}
+  \item{k2k.ratio}{positive integer. With \code{k2k=TRUE}, number of units
+  of the other group matched to each unit of the baseline group. The default,
+  1, is the \code{k}-to-\code{k} match; see \code{\link{k2k}}.}
 }
 \details{
 For multilevel (and a binary) treatment variables, the cem weights
