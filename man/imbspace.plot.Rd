@@ -24,6 +24,10 @@ all the cem solutions highlighted in the last selection of the user.
 
 For non-interactive devices, only the space of the solutions are plotted.
 
+The window used to modify the selected solution requires the \pkg{tcltk}
+package and a working Tcl/Tk installation. When Tcl/Tk is not available,
+a message is printed and only the plot is produced.
+
 This plot shows the tradeoff in matching as a function of
 imbalance and sample size.
 

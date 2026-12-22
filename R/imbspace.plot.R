@@ -75,18 +75,22 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 	obj <- NULL
 	
 	haveTCL <- interactive()
-	if(!capabilities("tcltk")){
-		haveTCL <- FALSE	
-		warning("\ntcltk support is absent")
+	if(haveTCL && !have.tcltk()){
+		haveTCL <- FALSE
+		message("\nThe interactive window is not available because Tcl/Tk cannot be used in this R session; only the plot is produced.")
 	}
 	
 	if(haveTCL){
-		have_ttk <- as.character(tcl("info", "tclversion")) >= "8.5"
+		tkbutton <- tcltk::tkbutton
+		tkframe <- tcltk::tkframe
+		tklabel <- tcltk::tklabel
+		tkradiobutton <- tcltk::tkradiobutton
+		have_ttk <- as.character(tcltk::tcl("info", "tclversion")) >= "8.5"
 		if(have_ttk) {
-			tkbutton <- ttkbutton
-			tkframe <- ttkframe
-			tklabel <- ttklabel
-			tkradiobutton <- ttkradiobutton
+			tkbutton <- tcltk::ttkbutton
+			tkframe <- tcltk::ttkframe
+			tklabel <- tcltk::ttklabel
+			tkradiobutton <- tcltk::ttkradiobutton
 		}
 	}
 	
@@ -141,33 +145,33 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 	goOn <- TRUE
 	
 	if(haveTCL){	
-		tclServiceMode(FALSE)
-		tt <- tktoplevel()
+		tcltk::tclServiceMode(FALSE)
+		tt <- tcltk::tktoplevel()
 		
-		tkwm.title(tt,"Modify CEM solution")
+		tcltk::tkwm.title(tt,"Modify CEM solution")
 		entries <- list()
 		tcvars <- list()
-		infoText <- tclVar( sprintf("Total units=%d, ML1=%.3f", imE$n[id.raw], imE$ML1[id.raw]) )
+		infoText <- tcltk::tclVar( sprintf("Total units=%d, ML1=%.3f", imE$n[id.raw], imE$ML1[id.raw]) )
 		if(length(id.start)>0)
-			infoText <- tclVar( sprintf("Matched units=%d, ML1=%.3f", imE$n[id.start],imE$ML1[id.start]) )
+			infoText <- tcltk::tclVar( sprintf("Matched units=%d, ML1=%.3f", imE$n[id.start],imE$ML1[id.start]) )
 		label1 <- tklabel(tt, textvariable=infoText) 
-		tkpack(label1)
+		tcltk::tkpack(label1)
 		
 		imE$n.tmp.br <- length(imE$tmp.br)
 		for(i in 1:imE$n.tmp.br){
 			
-			tcvars[[i]] <- tclVar( deparse( round(imE$tmp.br[[i]], 2), width.cutoff=500) )  
-			entries[[i]] <- tkentry(tt, width="100", textvariable=tcvars[[i]])	    
+			tcvars[[i]] <- tcltk::tclVar( deparse( round(imE$tmp.br[[i]], 2), width.cutoff=500) )  
+			entries[[i]] <- tcltk::tkentry(tt, width="100", textvariable=tcvars[[i]])	    
 			
-			tkpack( tklabel(tt, text=sprintf("Variable: %s", names(imE$tmp.br)[i]) ))
-			tkpack(  entries[[i]] )
+			tcltk::tkpack( tklabel(tt, text=sprintf("Variable: %s", names(imE$tmp.br)[i]) ))
+			tcltk::tkpack(  entries[[i]] )
 		}
 
-		tcvars[[imE$n.tmp.br+1]] <- tclVar(  )  
-		entries[[imE$n.tmp.br+1]] <- tkentry(tt, width="100", textvariable=tcvars[[imE$n.tmp.br+1]])	    
+		tcvars[[imE$n.tmp.br+1]] <- tcltk::tclVar(  )  
+		entries[[imE$n.tmp.br+1]] <- tcltk::tkentry(tt, width="100", textvariable=tcvars[[imE$n.tmp.br+1]])	    
 		
-		tkpack( tklabel(tt, text="Additional CEM args:"))
-		tkpack(  entries[[imE$n.tmp.br+1]] )
+		tcltk::tkpack( tklabel(tt, text="Additional CEM args:"))
+		tcltk::tkpack(  entries[[imE$n.tmp.br+1]] )
 		
 		
 		OnOK <- function(){
@@ -177,7 +181,7 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 			imE$n.tmp.br <- length(imE$tmp.br)
 			for(i in 1:imE$n.tmp.br){
 				vv <- names(imE$tmp.br)[i]
-				tmpc <- tclvalue( tcvars[[i]] )
+				tmpc <- tcltk::tclvalue( tcvars[[i]] )
 				imE$new.br[[i]] <- try(eval(parse(text=tmpc)), silent = TRUE)
                 #if( class(imE$new.br[[i]]) == "try-error"){
                 if( inherits(imE$new.br[[i]],"try-error")){
@@ -185,7 +189,7 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 				  imE$new.br[[i]] <- imE$tmp.br[[i]] 
 				}
 			}
-			tmpc <- tclvalue( tcvars[[imE$n.tmp.br+1]] )
+			tmpc <- tcltk::tclvalue( tcvars[[imE$n.tmp.br+1]] )
 			other.args <- try(eval(parse(text=tmpc)), silent = TRUE)
             #if( class(other.args) == "try-error"){
             if( inherits(other.args, "try-error")){
@@ -193,13 +197,13 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 				other.args <- NULL 
 			} else 
 			 other.args <- tmpc
-			tclServiceMode(FALSE)	 
+			tcltk::tclServiceMode(FALSE)	 
 			if(!is.null(other.args))
 			 eval(parse(text=sprintf("tmp.mat <- cem(imE$obj$match$treatment, data=data[,c(imE$obj$match$vars,imE$obj$match$treatment) ], cutpoints=imE$new.br, eval.imbalance=FALSE, %s)", other.args)))
 		    else
 			   tmp.mat <- cem(imE$obj$match$treatment, data=data[,c(imE$obj$match$vars,imE$obj$match$treatment) ], cutpoints=imE$new.br, eval.imbalance=FALSE)
 			   
-			tclServiceMode(TRUE)
+			tcltk::tclServiceMode(TRUE)
 			tmp.ML1 <- L1.meas(imE$obj$match$groups, data=data[,imE$obj$match$vars], breaks=imE$obj$medianCP, weights=tmp.mat$w)$L1
 			tmp.n <- tmp.mat$tab["Matched", g] 
 			len.c <- length(imE$n)
@@ -215,9 +219,9 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 		OK.but <-tkbutton(tt,text="   Run CEM with these coarsening   ",command=OnOK)
 		
 		
-		tkpack(OK.but) 
+		tcltk::tkpack(OK.but) 
 
-		tclServiceMode(TRUE)
+		tcltk::tclServiceMode(TRUE)
 	}
 	
 	firstime <- TRUE
@@ -258,12 +262,12 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 		 if(haveTCL & !is.null(imE$obj$coars[[mT]])){
 			ttt <- imE$obj$coars[[mT]]
  			for(i in 1:length(imE$tmp.br)){
-				tclvalue( tcvars[[i]] )  <-  deparse( round(ttt[[i]], 2), width.cutoff=500)
+				tcltk::tclvalue( tcvars[[i]] )  <-  deparse( round(ttt[[i]], 2), width.cutoff=500)
   	 		}
 
-			tclvalue(infoText) <- sprintf("Matched units=%d, ML1=%.3f", imE$n[mT], imE$ML1[mT]) 
+			tcltk::tclvalue(infoText) <- sprintf("Matched units=%d, ML1=%.3f", imE$n[mT], imE$ML1[mT]) 
 
- 			tkfocus(tt)	
+ 			tcltk::tkfocus(tt)	
 		 }
 		}
 
@@ -286,10 +290,24 @@ imbspace.plot <- function(obj,group="1", data, explore=TRUE, verbose=1){
 	}
 	
     if(haveTCL)
-	 tkdestroy(tt)
+	 tcltk::tkdestroy(tt)
 	
 	
 	class(imE$old.idx) <- "selected.cem"
 	return(imE$old.idx)
 }
 
+
+# tcltk is only needed by the interactive windows of imbspace.plot() and
+# spacegraph.plot(): it is loaded on demand, so that the package can be
+# installed and used where Tcl/Tk is not available
+have.tcltk <- function(){
+	if(!isTRUE(capabilities("tcltk")))
+		return(FALSE)
+	ok <- suppressWarnings(suppressMessages(
+		tryCatch(requireNamespace("tcltk", quietly=TRUE), error=function(e) FALSE)))
+	if(!ok)
+		return(FALSE)
+	# the namespace loads without a display, but no window can be opened
+	isTRUE(tryCatch(as.logical(tcltk::.TkUp), error=function(e) FALSE))
+}

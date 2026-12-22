@@ -27,7 +27,6 @@ S3method(print, cem.att)
 S3method(print, selected.cem)
 S3method(summary, cem.att)
 # imports
-import("tcltk")
 importFrom("combinat",combn, nCm)
 import("lattice")
 import("randomForest")

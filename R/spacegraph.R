@@ -1908,18 +1908,22 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 	
 	
 	haveTCL <- interactive()
-	if(!capabilities("tcltk")){
-		haveTCL <- FALSE	
-		warning("\ntcltk support is absent")
+	if(haveTCL && !have.tcltk()){
+		haveTCL <- FALSE
+		message("\nThe interactive window is not available because Tcl/Tk cannot be used in this R session; only the plot is produced.")
 	}
 	
 	if(haveTCL){
-		have_ttk <- as.character(tcl("info", "tclversion")) >= "8.5"
+		tkbutton <- tcltk::tkbutton
+		tkframe <- tcltk::tkframe
+		tklabel <- tcltk::tklabel
+		tkradiobutton <- tcltk::tkradiobutton
+		have_ttk <- as.character(tcltk::tcl("info", "tclversion")) >= "8.5"
 		if(have_ttk) {
-			tkbutton <- ttkbutton
-			tkframe <- ttkframe
-			tklabel <- ttklabel
-			tkradiobutton <- ttkradiobutton
+			tkbutton <- tcltk::ttkbutton
+			tkframe <- tcltk::ttkframe
+			tklabel <- tcltk::ttklabel
+			tkradiobutton <- tcltk::ttkradiobutton
 		}
 	}
 
@@ -2121,35 +2125,35 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 	goOn <- TRUE
 	
 	if(haveTCL){	
-		tclServiceMode(FALSE)
-		tt <- tktoplevel()
+		tcltk::tclServiceMode(FALSE)
+		tt <- tcltk::tktoplevel()
 		
-		tkwm.title(tt,"Modify CEM solution")
+		tcltk::tkwm.title(tt,"Modify CEM solution")
 		entries <- list()
 		tcvars <- list()
 
                
             if(scale.var==TRUE)   
-		  infoText <- tclVar( sprintf("Raw Data: Total units=%d, ML1=%.3f", spE$n[id.raw], spE$ML1[id.raw]) )
+		  infoText <- tcltk::tclVar( sprintf("Raw Data: Total units=%d, ML1=%.3f", spE$n[id.raw], spE$ML1[id.raw]) )
             if(scale.var==FALSE)   
-		  infoText <- tclVar( sprintf("Raw Data: Total units=%d, ML1=%.3f", round(1/sqrt(spE$n[id.raw]),0), spE$ML1[id.raw]) )
-                callInfo <- tclVar(spE$Call[id.raw])
+		  infoText <- tcltk::tclVar( sprintf("Raw Data: Total units=%d, ML1=%.3f", round(1/sqrt(spE$n[id.raw]),0), spE$ML1[id.raw]) )
+                callInfo <- tcltk::tclVar(spE$Call[id.raw])
                 
                 if(length(id.start)>0)
                         if(scale.var==TRUE)
-                          infoText <- tclVar( sprintf("Method=%s: Matched units=%d, ML1=%.3f", spE$Method[id.start],spE$n[id.start], spE$ML1[id.start]) )
+                          infoText <- tcltk::tclVar( sprintf("Method=%s: Matched units=%d, ML1=%.3f", spE$Method[id.start],spE$n[id.start], spE$ML1[id.start]) )
                         if(scale.var==FALSE)
-                          infoText <- tclVar( sprintf("Method=%s: Matched units=%d, ML1=%.3f", spE$Method[id.start],round(1/sqrt(spE$n[id.start]),0), spE$ML1[id.start]) )
-                        callInfo <- tclVar(spE$Call[id.start])
+                          infoText <- tcltk::tclVar( sprintf("Method=%s: Matched units=%d, ML1=%.3f", spE$Method[id.start],round(1/sqrt(spE$n[id.start]),0), spE$ML1[id.start]) )
+                        callInfo <- tcltk::tclVar(spE$Call[id.start])
                         callText <- spE$Call[id.start]
-		tkpack(tklabel(tt, textvariable=infoText))
+		tcltk::tkpack(tklabel(tt, textvariable=infoText))
 
 
                 ## print the call
 
-            entry.call <- tkentry(tt, width="100", textvariable=callInfo)	 
-	      tkpack( tklabel(tt, text=sprintf("Call: ") ))
-		tkpack(  entry.call )
+            entry.call <- tcltk::tkentry(tt, width="100", textvariable=callInfo)	 
+	      tcltk::tkpack( tklabel(tt, text=sprintf("Call: ") ))
+		tcltk::tkpack(  entry.call )
 
                 ## Make a button so that you can edit and rerun the
                 ## call
@@ -2157,7 +2161,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 			other.args <- NULL
 			if(verbose>=1)
 			  cat("\n... running the call ...\n")
-			tmpc <- tclvalue( callInfo )
+			tmpc <- tcltk::tclvalue( callInfo )
 			valid <- try(eval(parse(text=tmpc)), silent = TRUE)
             #if( class(valid) == "try-error" ){
             if( inherits(valid,"try-error")){
@@ -2165,9 +2169,9 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
   				cat(sprintf("\nError in call specification. Exiting.\n", tmpc) )
        return(NULL)
 			}
-                  tmp.mat <- eval(parse(text= tclvalue(callInfo)))
+                  tmp.mat <- eval(parse(text= tcltk::tclvalue(callInfo)))
                  
-			tclServiceMode(TRUE)
+			tcltk::tclServiceMode(TRUE)
           #  if(class(tmp.mat)=="cem.match"){
                 if(inherits(tmp.mat,"cem.match")){
                       if(balance.metric=="L1"){
@@ -2186,7 +2190,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 			    spE$ML1[len.c+1] <- tmp.ML1 	 
 			    spE$Relaxed[len.c+1] <- "<new>"
 			    spE$Method[len.c+1] <- "cem"
-          spE$Call[len.c+1] <- tclvalue(callInfo)
+          spE$Call[len.c+1] <- tcltk::tclvalue(callInfo)
           spE$obj$coars[[len.c+1]] <- spE$new.br	
           spE$xy <- xy.coords(1/sqrt(spE$n), spE$ML1)
 			    update.imbplot(len.c+1)	
@@ -2209,7 +2213,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
                       spE$ML1[len.c+1] <- tmp.ML1 	 
                       spE$Relaxed[len.c+1] <- "<new>"
                       spE$Method[len.c+1] <- "psm"
-                      spE$Call[len.c+1] <- tclvalue(callInfo)
+                      spE$Call[len.c+1] <- tcltk::tclvalue(callInfo)
                        ## make a filler for now
                        spE$new.br <- c()
                        for(i in 1:length(name.vars)){
@@ -2239,7 +2243,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
                       spE$ML1[len.c+1] <- tmp.ML1 	 
                       spE$Relaxed[len.c+1] <- "<new>"
                       spE$Method[len.c+1] <- "mdm"
-                      spE$Call[len.c+1] <- tclvalue(callInfo)
+                      spE$Call[len.c+1] <- tcltk::tclvalue(callInfo)
                        ## make a filler for now
                        spE$new.br <- c()
                        for(i in 1:length(name.vars)){
@@ -2261,7 +2265,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
                       spE$ML1[len.c+1] <- tmp.ML1 	 
                       spE$Relaxed[len.c+1] <- "<new>"
                       spE$Method[len.c+1] <- "matchit"
-                      spE$Call[len.c+1] <- tclvalue(callInfo)
+                      spE$Call[len.c+1] <- tcltk::tclvalue(callInfo)
                        ## make a filler for now
                        spE$new.br <- c()
                        for(i in 1:length(name.vars)){
@@ -2275,7 +2279,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
                 }
 
             Call.but <-tkbutton(tt,text="   Run this Call   ",command=OnCall)
-		tkpack(Call.but)
+		tcltk::tkpack(Call.but)
 
                 
 
@@ -2283,20 +2287,20 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 		
 		spE$n.tmp.br <- length(spE$tmp.br)
 		for(i in 1:spE$n.tmp.br){
-			tcvars[[i]] <- tclVar( deparse( round(spE$tmp.br[[i]], 2), width.cutoff=500) )  
-			entries[[i]] <- tkentry(tt, width="100", textvariable=tcvars[[i]])	    
+			tcvars[[i]] <- tcltk::tclVar( deparse( round(spE$tmp.br[[i]], 2), width.cutoff=500) )  
+			entries[[i]] <- tcltk::tkentry(tt, width="100", textvariable=tcvars[[i]])	    
 			
-			tkpack( tklabel(tt, text=sprintf("Variable: %s", names(spE$tmp.br)[i]) ))
-			tkpack(  entries[[i]] )
+			tcltk::tkpack( tklabel(tt, text=sprintf("Variable: %s", names(spE$tmp.br)[i]) ))
+			tcltk::tkpack(  entries[[i]] )
 		}
 	 
                
 
-		tcvars[[spE$n.tmp.br+1]] <- tclVar(  )  
-		entries[[spE$n.tmp.br+1]] <- tkentry(tt, width="100", textvariable=tcvars[[spE$n.tmp.br+1]])	    
+		tcvars[[spE$n.tmp.br+1]] <- tcltk::tclVar(  )  
+		entries[[spE$n.tmp.br+1]] <- tcltk::tkentry(tt, width="100", textvariable=tcvars[[spE$n.tmp.br+1]])	    
 		
-		tkpack( tklabel(tt, text="Additional CEM args:"))
-		tkpack(  entries[[spE$n.tmp.br+1]] )
+		tcltk::tkpack( tklabel(tt, text="Additional CEM args:"))
+		tcltk::tkpack(  entries[[spE$n.tmp.br+1]] )
                 #tkpack( entries[[n.tmp.br]])
 		
 		
@@ -2307,7 +2311,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 			spE$n.tmp.br <- length(spE$tmp.br)
 			for(i in 1:spE$n.tmp.br){
 				vv <- names(spE$tmp.br)[i]
-				tmpc <- tclvalue( tcvars[[i]] )
+				tmpc <- tcltk::tclvalue( tcvars[[i]] )
 				spE$new.br[[i]] <- try(eval(parse(text=tmpc)), silent = TRUE)
                 #if( class(spE$new.br[[i]]) == "try-error"){
                 if( inherits(spE$new.br[[i]],"try-error")){
@@ -2315,7 +2319,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 				  spE$new.br[[i]] <- spE$tmp.br[[i]] 
 				}
 			}
-			tmpc <- tclvalue( tcvars[[spE$n.tmp.br+1]] )
+			tmpc <- tcltk::tclvalue( tcvars[[spE$n.tmp.br+1]] )
 			other.args <- try(eval(parse(text=tmpc)), silent = TRUE)
             #if( class(other.args) == "try-error"){
             if( inherits(other.args, "try-error")){
@@ -2323,7 +2327,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 				other.args <- NULL 
 			} else 
 			 other.args <- tmpc
-			tclServiceMode(FALSE)	
+			tcltk::tclServiceMode(FALSE)	
                   ## reconstruct the call
                   cpholder <- rep(NA,length(spE$new.br))
                   for(ii in 1:length(spE$new.br)){
@@ -2336,7 +2340,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
                    			tmp.mat <- eval(parse(text=cem.call))
 
                    	                        
-			tclServiceMode(TRUE)
+			tcltk::tclServiceMode(TRUE)
                   if(balance.metric=="L1"){
 			  tmp.ML1 <- L1.meas(spE$obj$match$groups, data=data[,spE$obj$match$vars], breaks=spE$obj$medianCP, weights=tmp.mat$w)$L1
 			}
@@ -2362,8 +2366,8 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 		OK.but <-tkbutton(tt,text="   Run CEM with these coarsening   ",command=OnOK)
 		
 		
-		tkpack(OK.but) 
-		tclServiceMode(TRUE)
+		tcltk::tkpack(OK.but) 
+		tcltk::tclServiceMode(TRUE)
 
 		  
 	}
@@ -2438,19 +2442,19 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 			ttt <- spE$obj$coars[[mT]]
 
  			for(i in 1:length(spE$tmp.br)){
-				tclvalue( tcvars[[i]] )  <-  deparse( round(ttt[[i]], 2), width.cutoff=500)
+				tcltk::tclvalue( tcvars[[i]] )  <-  deparse( round(ttt[[i]], 2), width.cutoff=500)
   	 		}
                         
                         mycall <- spE$Call[mT]
 
 
-                        tclvalue(callInfo) <- mycall
+                        tcltk::tclvalue(callInfo) <- mycall
                         
 			       if(scale.var==TRUE)
-                           tclvalue(infoText) <- sprintf("Method=%s, Matched units=%d, ML1=%.3f",toupper(spE$Method[mT]), spE$n[mT], spE$ML1[mT]) 
+                           tcltk::tclvalue(infoText) <- sprintf("Method=%s, Matched units=%d, ML1=%.3f",toupper(spE$Method[mT]), spE$n[mT], spE$ML1[mT]) 
               if(scale.var==FALSE)
-                           tclvalue(infoText) <- sprintf("Method=%s, Matched units=%d, ML1=%.3f",toupper(spE$Method[mT]), round(1/sqrt(spE$n[mT]),0), spE$ML1[mT])
-                        tkfocus(tt)	
+                           tcltk::tclvalue(infoText) <- sprintf("Method=%s, Matched units=%d, ML1=%.3f",toupper(spE$Method[mT]), round(1/sqrt(spE$n[mT]),0), spE$ML1[mT])
+                        tcltk::tkfocus(tt)	
 		 }
 		}
 
@@ -2473,7 +2477,7 @@ spacegraph.plot <- function(obj, objname=NULL, group="1", explore=TRUE,
 	}
 	
     if(haveTCL)
-	 tkdestroy(tt)
+	 tcltk::tkdestroy(tt)
 	
 	
 	class(spE$old.idx) <- "selected.cem"

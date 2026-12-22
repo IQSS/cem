@@ -7,9 +7,9 @@ Authors@R: c(person("Stefano M.", "Iacus", email = "smiacus@gmail.com", role = c
 	person("Giuseppe", "Porro", email = "giuseppe.porro@uninsubria.it", role = c("aut")),
 	person("Richard", "Nielsen", email = "rnielsen@mit.edu", role = c("aut"))
 	)
-Depends: tcltk, lattice
+Depends: lattice
 Imports: MatchIt, combinat, randomForest, nlme, survival
-Suggests: Amelia(>= 1.2-0), knitr, rmarkdown, testthat (>= 3.0.0)
+Suggests: tcltk, Amelia(>= 1.2-0), knitr, rmarkdown, testthat (>= 3.0.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Maintainer: Stefano M. Iacus <smiacus@gmail.com>

@@ -2,6 +2,12 @@ NEWS in CEM version 1.1.32
 * this version was prepared with the assistance of Claude (Anthropic),
   through Claude Code, for bug fixing, the new features listed below
   and the conversion of the vignette
+* the package no longer depends on `tcltk', which is now only suggested
+  and loaded on demand by the interactive windows of imbspace.plot()
+  and spacegraph.plot(). The package can therefore be installed and
+  loaded where Tcl/Tk is not available (e.g., macOS without XQuartz,
+  servers without a display); in that case the two functions print a
+  message and only produce the plot
 * cem() no longer fails with "subscript out of bounds" when no
   stratum contains units from all treatment groups: it now returns
   a `cem.match' object with zero matched units and zero weights and
