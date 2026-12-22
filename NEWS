@@ -80,6 +80,11 @@ NEWS in CEM version 1.1.32
   estimate as a SATT and no stratum effects are returned
 * plot method for att(): informative error when the stratum-level
   treatment effects are not available
+* the vignette documents the new features and the changes of this
+  version: a summary of what is new, treatments with more than two
+  levels (pairwise and baseline comparisons, control level, numeric
+  dose), the Cox model, treatments not coded 0/1, 1:k matching,
+  character variables and empty matching solutions
 * changed the e-mail address of the package maintainer
 * removed files no longer needed: jss.cls, the outdata*.csv files in
   vignettes/ and a backup copy of k2k.R
