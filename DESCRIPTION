@@ -8,7 +8,7 @@ Authors@R: c(person("Stefano M.", "Iacus", email = "siacus@iq.harvard.edu", role
 	person("Richard", "Nielsen", email = "rnielsen@mit.edu", role = c("aut"))
 	)
 Depends: tcltk, lattice
-Imports: MatchIt, combinat, randomForest, nlme
+Imports: MatchIt, combinat, randomForest, nlme, survival
 Suggests: Amelia(>= 1.2-0), knitr, rmarkdown
 VignetteBuilder: knitr
 Maintainer: Stefano M. Iacus <siacus@iq.harvard.edu>

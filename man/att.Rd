@@ -15,7 +15,7 @@ att(obj, formula, data, model="linear", extrapolate=FALSE, ntree=2000)
   \item{obj}{a \code{cem.match} or \code{cem.match.list} object}
   \item{formula}{a model formula. See Details.}
   \item{data}{a single data.frame or a list of data.frame's in case of \code{cem.match.list}}
-  \item{model}{one model. See Details.}
+  \item{model}{one model: \code{"linear"}, \code{"linear-RE"}, \code{"logit"}, \code{"rf"} or \code{"cox"}. See Details.}
   \item{extrapolate}{extrapolate the CEM restriced estimate to the whole data. Default = \code{FALSE}.}
   \item{ntree}{number of trees to generate in random forest model. Default = \code{2000}.}
   \item{x}{the output from the \code{att} function}
@@ -32,7 +32,23 @@ att(obj, formula, data, model="linear", extrapolate=FALSE, ntree=2000)
 Argument \code{model} can be \code{lm, linear} for linear regression
 model; \code{logit} for the the logistic model;
 \code{lme, linear-RE} for the linear model with random effects. 
-Also \code{rf, forest} for the randomforest algorithm.
+Also \code{rf, forest} for the randomforest algorithm, and
+\code{cox, coxph} for the Cox proportional hazards model.
+
+With \code{model = "cox"} the outcome is a survival time and the
+\code{formula} has a \code{Surv} object on the left hand side, e.g.
+\code{Surv(time, status) ~ T}. The model is estimated with
+\code{\link[survival]{coxph}} on the matched units, using the CEM weights
+and robust standard errors. In this case the quantity estimated is
+\emph{not} the SATT but the hazard ratio of the treated versus the control
+units: the output reports the hazard ratio with its confidence interval,
+and the element \code{att.model} contains the estimates on the log hazard
+scale. Values of the hazard ratio below 1 indicate a lower hazard for the
+treated units. The option \code{extrapolate} and the plot method are not
+available for this model. The same estimate is obtained with
+\code{coxph(Surv(time, status) ~ T, data = data[obj$w > 0, ], 
+weights = obj$w[obj$w > 0], robust = TRUE)}, which can be used directly when
+more control on the model is needed (strata, time-varying covariates, etc.).
 
 If the outcome is \code{y} and the
 treatment variable is \code{T}, then a \code{formula} like \code{y ~ T}
@@ -129,6 +145,20 @@ mat2$k2k
 
 # ATT estimate after k2k
 att(mat2, re78~treated, data=LL)
+
+# Cox proportional hazards model for a survival outcome.
+# LL has no survival times: we simulate them for illustration
+set.seed(123)
+LLs <- LL
+n <- nrow(LLs)
+event <- rexp(n, rate = 0.1*exp(-0.5*LLs$treated))
+censor <- rexp(n, rate = 0.03)
+LLs$time <- pmin(event, censor)
+LLs$status <- as.numeric(event <= censor)
+
+mat.s <- cem(treatment="treated", data=LLs, drop=c("re78","time","status"))
+# the output reports a hazard ratio, not a SATT
+att(mat.s, Surv(time, status) ~ treated, data=LLs, model="cox")
 
 # example with missing data
 # using multiply imputated data

@@ -13,6 +13,22 @@ print.cem.att <- function(x,full=FALSE,...){
    else
     cat(sprintf("\n%s on CEM matched data:\n\n",x$mod.type))
 
+   if(identical(x$qoi, "hazard ratio")){
+    cat("The estimate is a hazard ratio, not a SATT: a value below 1 means a lower\nhazard (longer survival) for the treated units, a value above 1 a higher one.\n\n")
+    if(full || !(x$treatment %in% colnames(x$att.model))){
+     cat("Hazard ratios:\n")
+     print(x$hazard.ratio)
+     cat("\nLog hazard ratios:\n")
+     print(x$att.model)
+    } else {
+     tmp <- x$att.model[,x$treatment]
+     hr <- x$hazard.ratio[,x$treatment]
+     cat(sprintf("Hazard ratio (treated vs control): %f (p.value=%f)\n95%% conf. interval: [%f, %f]\n", 
+      hr["Hazard ratio"], tmp["p-value"], hr["lower .95"], hr["upper .95"]))
+     cat(sprintf("Log hazard ratio: %f (robust std. error: %f)\n\n", tmp["Estimate"], tmp["Std. Error"]))
+    }
+    return(invisible(x))
+   }
    if(full){
     print(x$att.model)
    } else {
@@ -32,6 +48,8 @@ print.cem.att <- function(x,full=FALSE,...){
 
 
 plot.cem.att <- function(x, obj, data, vars=NULL, plot=TRUE, ecolors,...){
+ if(is.null(x$TE))
+  stop("no stratum-level treatment effects to plot: they are not available for this model (e.g. the Cox model or a model estimated with extrapolation)", call. = FALSE)
     #require(lattice, quietly=TRUE)
  if(!is.null(x$TE)){
   s <-  x$att.model["Std. Error", obj$treatment]
@@ -134,7 +152,7 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
    stop("the `cem.match.list' object contains solutions with no matched units: the ATT cannot be estimated", call. = FALSE)
  }
 
- mods <- c("linear", "lm", "lme", "linear-RE", "logit", "logistic", "rf", "forest")
+ mods <- c("linear", "lm", "lme", "linear-RE", "logit", "logistic", "rf", "forest", "cox", "coxph")
  if(!(model %in% mods))
   stop(sprintf("model `%s' not yet implemented",model))
 
@@ -156,6 +174,13 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
  if(model %in% c("logit", "logistic")){
   mod <- "glm"
   mod.type <- "Logistic model"
+ }
+
+ if(model %in% c("cox", "coxph")){
+  mod <- "coxph"
+  mod.type <- "Cox proportional hazards model"
+  if(extrapolate)
+   stop("`extrapolate = TRUE' is not available for the Cox model", call. = FALSE)
  }
  
   random.cem <- NULL
@@ -207,6 +232,26 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
     if(is.factor(y)) data[[response]] <- as.numeric(y != levels(y)[1])
     if(is.logical(y)) data[[response]] <- as.numeric(y)
    }
+  }
+
+  # Cox proportional hazards model for survival outcomes, e.g.
+  # Surv(time, status) ~ treatment. The model is estimated on the matched
+  # units with the CEM weights and robust standard errors. The quantity
+  # estimated is a hazard ratio, not a SATT.
+  if(mod=="coxph"){
+   keep <- which(obj$w > 0)
+   cdata <- data[keep, , drop=FALSE]
+   cdata$.cem.weights <- obj$w[keep]
+   out <- do.call(coxph, list(formula=formula, data=cdata, weights=as.name(".cem.weights"), robust=TRUE))
+   cf <- summary(out)$coefficients
+   se.col <- if("robust se" %in% colnames(cf)) "robust se" else "se(coef)"
+   att.model <- rbind(cf[, "coef"], cf[, se.col], cf[, "z"], cf[, "Pr(>|z|)"])
+   dimnames(att.model) <- list(c("Estimate", "Std. Error", "t value", "p-value"), rownames(cf))
+
+   out <- list(att.model = att.model, tab=obj$tab, treatment=obj$treatment, extrapolate=extrapolate,
+    mod.type=mod.type, TE=NULL, qoi="hazard ratio", hazard.ratio=hazard.ratio(att.model))
+   class(out) <- "cem.att"
+   return(out)
   }
 
   if(mod=="randomForest"){
@@ -547,8 +592,22 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
  rownames(att.model) <-  c("Estimate", "Std. Error",  "t value", "p-value")
  
  out <- list(mult=est, att.model = att.model, treatment=obj[[1]]$treatment, extrapolate=extrapolate, mod.type=mod.type, TE=TE) 
+ if(identical(est[[1]]$qoi, "hazard ratio")){
+  out$qoi <- "hazard ratio"
+  out$hazard.ratio <- hazard.ratio(att.model)
+ }
  class(out) <- "cem.att"
  out
+}
+
+# hazard ratios and 95% confidence intervals from a table of
+# estimates on the log hazard scale
+hazard.ratio <- function(att.model){
+ est <- att.model["Estimate", ]
+ se <- att.model["Std. Error", ]
+ hr <- rbind(exp(est), exp(est + se*qnorm(0.025)), exp(est + se*qnorm(0.975)))
+ dimnames(hr) <- list(c("Hazard ratio", "lower .95", "upper .95"), colnames(att.model))
+ hr
 }
 
 
@@ -563,6 +622,10 @@ summary.cem.att <- function(object, ...) {
 		cat(sprintf("\n%s estimated on matched data only\n\nCoefficients:\n",object$mod.type))  
 		mod <- t(object$att.model) 
 		printCoefmat(mod,has.Pvalue=TRUE, ...)
+		if(identical(object$qoi, "hazard ratio")){
+			cat("\nThe estimates are log hazard ratios, not SATT. Hazard ratios:\n")
+			print(t(object$hazard.ratio))
+		}
 	}
 }
 

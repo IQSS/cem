@@ -796,6 +796,12 @@ att(mat, re78 ~ treated + re74 , data = LL, model="linear-RE")
 att(mat, re78 ~ treated + re74 , data = LL, model="forest")
 ```
 
+- `cox` or `coxph` for the Cox proportional hazards model, when the outcome is a survival time. The formula has a `Surv` object on the left hand side and the model is estimated on the matched units with the CEM weights and robust standard errors. In this case the quantity estimated is not the SATT but the *hazard ratio* of the treated versus the control units, and the output of `att` says so explicitly. Our running example has no survival outcome, so the code below is not run; `time` and `status` stand for the follow-up time and the event indicator.
+
+```{r, eval=FALSE}
+att(mat, Surv(time, status) ~ treated, data = mydata, model="cox")
+```
+
 All the above models run on the CEM matched subsamples, so the quantity of interest may change in case of non-homogeneous treatment effect.
 The option `extrapolate`, if set `TRUE`, extrapolates each of the above models also to the set of treated units not matched. In this case the quantity of interest is kept fixed but the estimation is more model dependent.
 

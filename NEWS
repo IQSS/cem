@@ -1,4 +1,7 @@
 NEWS in CEM version 1.1.32
+* this version was prepared with the assistance of Claude (Anthropic),
+  through Claude Code, for bug fixing, the new features listed below
+  and the conversion of the vignette
 * cem() no longer fails with "subscript out of bounds" when no
   stratum contains units from all treatment groups: it now returns
   a `cem.match' object with zero matched units and zero weights and
@@ -58,6 +61,14 @@ NEWS in CEM version 1.1.32
 * the vignette and the examples of att() and cem() now set the seed of
   the random number generator, so that the results of the random
   procedures (random forests, random k2k matching) are reproducible
+* att() has a new model, model="cox" (or "coxph"), for survival
+  outcomes: a Cox proportional hazards model is estimated on the
+  matched units with the CEM weights and robust standard errors. The
+  output states that the estimate is a hazard ratio and not a SATT, and
+  reports the hazard ratio with its confidence interval. The survival
+  package is now imported (GitHub issue #25)
+* plot method for att(): informative error when the stratum-level
+  treatment effects are not available
 * removed files no longer needed: jss.cls, the outdata*.csv files in
   vignettes/ and a backup copy of k2k.R
 
