@@ -2,13 +2,22 @@ k2k <- function(obj, data, method=NULL, mpower=2, verbose=0){
   nm <- NULL
   if(is.null(obj$X))
     stop("please first run cem() with option keep.all=TRUE")
-  cl <- unlist(lapply(data, class))
-  anyF <- any(cl %in% c("character","factor"))
-  if(anyF){
-    cat("\nTransforming factor/charater variable to numeric to calculate distance in k2k matching...\n")
-    idf <- which(cl %in% c("character","factor"))
-    for(i in 1:length(idf)){
-      data[,idf[i]] <- as.numeric(as.character(data[,i]))
+  # distances are only needed when a method is specified; factor and
+  # character matching variables are transformed to numeric: the values
+  # of the levels are used if they are numbers, the integer codes of
+  # the levels otherwise
+  if(!is.null(method)){
+    idf <- which(sapply(obj$vars, function(v) is.factor(data[[v]]) | is.character(data[[v]])))
+    if(length(idf)>0){
+      cat("\nTransforming factor/charater variable to numeric to calculate distance in k2k matching...\n")
+      for(v in obj$vars[idf]){
+        x <- factor(data[[v]])
+        lv <- suppressWarnings(as.numeric(levels(x)))
+        if(any(is.na(lv)))
+          data[[v]] <- as.numeric(x)
+        else
+          data[[v]] <- lv[x]
+      }
     }
   }
   for(i in obj$mstrataID){

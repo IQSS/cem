@@ -5,6 +5,13 @@ NEWS in CEM version 1.1.32
   emits a warning (GitHub issue #4)
 * att() stops with an informative error when the matching solution
   contains no matched units
+* cem(k2k=TRUE, method=...) now calculates the distances inside each
+  stratum on the original data. It used the coarsened data, where all
+  units in a stratum are identical, so `method' had no effect. Results
+  of k2k matching with a non-NULL `method' change; random k2k matching
+  (method=NULL) is not affected
+* k2k(): fixed the transformation of factor/character variables to
+  numeric, which was applied to the wrong columns
 
 NEWS in CEM version 1.1.31
 * fixed vignette code

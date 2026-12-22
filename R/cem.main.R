@@ -23,6 +23,11 @@ function (treatment=NULL, data, cutpoints = NULL,  drop=NULL,
     if (sum(is.na(data)) > 0) 
         cat("\n\nThe data contain missing values. CEM will match on them; see the manual for other options.\n")
 
+    # k2k matching needs the original (uncoarsened) data to
+    # calculate distances inside each stratum
+    if(k2k)
+     rawdata <- data
+
     n <- dim(data)[1]
     nv <- dim(data)[2]
 	mycut <- vector(nv, mode="list")
@@ -84,7 +89,7 @@ function (treatment=NULL, data, cutpoints = NULL,  drop=NULL,
 	obj$w <- cem.weights(obj)
 	class(obj) <- "cem.match"
 	if(k2k)
-	 obj <- k2k(obj, data, method=method, mpower=mpower, verbose=verbose)
+	 obj <- k2k(obj, rawdata, method=method, mpower=mpower, verbose=verbose)
 	return(invisible(obj))
 }
 
