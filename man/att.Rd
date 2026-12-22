@@ -42,6 +42,16 @@ weighted by CEM stratum size.  Users can add covariates to span any
 remaining imbalance after the match, such as \code{y ~ T + age + sex},
 to adjust for variables \code{age} and \code{sex}.
 
+The treatment variable must define two groups. If it is not a numeric
+variable with values 0 and 1 (e.g., a factor, a character, a logical
+or a numeric variable with other values), it is recoded to 0/1 for the
+estimation: the first group, in the order of the levels of
+\code{as.factor}, is the control group and the second is the treated
+group. A message reports the recoding. For \code{model = "logit"},
+factor, character and logical outcomes are recoded to 0/1, the first
+level being the failure. Non-numeric treatments with more than two
+groups are not handled by \code{att}.
+
 In the case of multiply imputed datasets, the model is applied to each
 single matched data and the ATT and is the standard error estimated
 using the standard formulas for combining results of multiply imputed

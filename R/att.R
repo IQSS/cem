@@ -16,6 +16,11 @@ print.cem.att <- function(x,full=FALSE,...){
    if(full){
     print(x$att.model)
    } else {
+    if(!(x$treatment %in% colnames(x$att.model))){
+     # e.g. the treatment enters the formula as factor(treatment)
+     print(x$att.model)
+     return(invisible(x))
+    }
     tmp <- x$att.model[,x$treatment]
     cat(sprintf("SATT point estimate: %f (p.value=%f)\n95%% conf. interval: [%f, %f]\n\n", 
      tmp["Estimate"], tmp["p-value"], tmp["Estimate"] + tmp["Std. Error"]*qnorm(0.025), 
@@ -166,6 +171,43 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000)
    control= lmeControl(maxIter=1000,opt="optim")
 
   if(class(obj)[1] == "cem.match"){
+
+  # tibbles, data.tables, etc. do not drop dimensions like data.frames
+  data <- as.data.frame(data)
+
+  if(!(obj$treatment %in% colnames(data)))
+   stop(sprintf("treatment variable `%s' not found in `data'", obj$treatment), call. = FALSE)
+  if(NROW(data) != obj$n)
+   stop("`data' must be the same data set used in the call to cem()", call. = FALSE)
+
+  # The estimation below needs a numeric 0/1 treatment: the counterfactual
+  # is obtained by setting the treatment to 0 and the ATT is the coefficient
+  # of the treatment variable. Factor, character, logical or numeric
+  # treatments with values other than 0/1 are recoded accordingly.
+  tr <- data[[obj$treatment]]
+  if(obj$n.groups == 2){
+   if(!(is.numeric(tr) && all(tr %in% c(0,1)))){
+    data[[obj$treatment]] <- as.numeric(obj$groups == obj$g.names[2])
+    message(sprintf("Treatment variable `%s' recoded for estimation: `%s' = 0 (control), `%s' = 1 (treated)",
+     obj$treatment, obj$g.names[1], obj$g.names[2]))
+   }
+  } else {
+   if(!is.numeric(tr))
+    stop(sprintf("att() only handles treatments with two groups when the treatment is not numeric, but `%s' has %d groups (%s). Estimate the model directly on the matched data using the CEM weights, e.g. glm(formula, data = data, weights = obj$w)",
+     obj$treatment, obj$n.groups, paste(obj$g.names, collapse=", ")), call. = FALSE)
+  }
+
+  # logistic model: factor, character or logical outcomes are recoded to 0/1
+  # as glm() does (first level = failure)
+  if(mod=="glm"){
+   response <- all.vars(formula)[attr(terms(formula),"response")]
+   if(length(response)==1 && response %in% colnames(data)){
+    y <- data[[response]]
+    if(is.character(y)) y <- factor(y)
+    if(is.factor(y)) data[[response]] <- as.numeric(y != levels(y)[1])
+    if(is.logical(y)) data[[response]] <- as.numeric(y)
+   }
+  }
 
   if(mod=="randomForest"){
       #requireNamespace("randomForest", quietly=TRUE)

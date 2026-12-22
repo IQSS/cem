@@ -10,6 +10,20 @@ NEWS in CEM version 1.1.32
   units in a stratum are identical, so `method' had no effect. Results
   of k2k matching with a non-NULL `method' change; random k2k matching
   (method=NULL) is not affected
+* att() now works when the two-group treatment variable is a factor,
+  a character, a logical or a numeric variable not coded as 0/1: the
+  treatment is recoded to 0/1 for the estimation (with a message), the
+  first group being the control group. It used to fail with errors
+  like "variable was fitted with type factor but type numeric was
+  supplied" (GitHub issues #2 and #18)
+* att() with model="logit" accepts factor, character and logical
+  outcomes
+* att() stops with an informative error for non-numeric treatments
+  with more than two groups
+* att() accepts tibbles and other data.frame extensions (GitHub
+  issue #3)
+* print method for att() shows the full table of coefficients when
+  the treatment enters the formula as a term like factor(treatment)
 * k2k(): fixed the transformation of factor/character variables to
   numeric, which was applied to the wrong columns
 
