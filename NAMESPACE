@@ -13,14 +13,6 @@ export(search.match)
 export(k2k)
 export(pair)
 export(att)
-#export(psm)
-#export(mdm)
-#export(spacegraph.plot)
-#export(mdiff)
-#export(mdisc)
-#export(mdisc2)
-#export(mdistfun)
-#export(mdistfun2)
 export(combine.spacegraphs)
 S3method(plot, L1profile)
 S3method(plot, relax.cem)
@@ -46,10 +38,3 @@ importFrom(grDevices, nclass.scott, rgb,   nclass.Sturges, nclass.FD, xy.coords)
 importFrom(stats, lm, na.omit, runif, dist, terms, predict, median, weighted.mean, var, pnorm, update, coef, fitted, t.test, xtabs, logLik, deviance, pchisq, rmultinom, dpois, chisq.test, model.frame, model.matrix, as.formula, qnorm, glm, binomial, sd, cov, printCoefmat )
 importFrom(utils, txtProgressBar, setTxtProgressBar)
 importFrom(graphics, hist, par, plot, box, axis,  points, text,  identify, lines, mtext, abline)
-
-
-
-
-
-
-

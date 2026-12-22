@@ -123,22 +123,6 @@ cem.weights <- function (obj)
 }
 
 
-old.cem.weights <- function(obj){
-    w <- rep(0,obj$n)
-	if(!is.null(obj$treatment)){
-	 tmp <- table(obj$mstrata, obj$groups)
-	 wh <- tmp[,2]/tmp[,1] * obj$tab[2,1]/obj$tab[2,2]
-	 mID <- as.numeric(names(wh))
-     idx <- match(obj$mstrata, mID)
-	 idx2 <- match(mID[idx], mID)
-     w <- as.numeric(wh[idx2])
-	 w[which(is.na(w))] <- 0
-	 w[which(obj$matched & (obj$groups ==  obj$g.names[2]))] <- 1	
-	}
-	w
-}
-
-
 find.strata <- function(obj){ 
  y <- unique(obj$strata)
  y <- y[!is.na(y)]

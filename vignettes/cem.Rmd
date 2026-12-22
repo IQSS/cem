@@ -38,11 +38,11 @@ algorithm, and its statistical properties, are described in
 > Stefano M. Iacus, Gary King, and Giuseppe Porro, "Causal Inference Without Balance Checking: Coarsened Exact
 > Matching",
 > <https://gking.harvard.edu/files/abs/cem-plus-abs.shtml>.
-> and Stefano M. Iacus, Gary King, and Giuseppe Porro, "Multivariate Matching Methods That are Monotone Imbalacne Bounding",
+> and Stefano M. Iacus, Gary King, and Giuseppe Porro, "Multivariate Matching Methods That Are Monotonic Imbalance Bounding",
 > <https://gking.harvard.edu/files/abs/cem-math-abs.shtml>.
 
 **Properties.**
-CEM is a monotonoic imbalance bounding (MIB) matching method --- which
+CEM is a monotonic imbalance bounding (MIB) matching method --- which
 means both that the maximum imbalance between the treated and control
 groups may be chosen by the user ex ante, rather than discovered
 through the usual laborious process of ex post checking and repeatedly
@@ -82,11 +82,11 @@ effect, such as the sample average treatment effect on the treated
 $i$, $T_i$ be a treatment variable, and $X_i$ be a vector of
 pre-treatment control variables.  Although CEM works as easily with
 multicategory treatment variables, we simplify this introductory
-description by assuming that $T_i$ is dichotmous and takes on the
+description by assuming that $T_i$ is dichotomous and takes on the
 value 1 for "treated" units and 0 for "control" units.  Then
 define the treatment effect for treated units as the difference
 between two potential outcomes: $\textrm{TE}_i = Y_i(T_i=1) -
-Y_i(T_i=0)$, where $Y_i(T_i=1) = Y_i$ is always obseved and
+Y_i(T_i=0)$, where $Y_i(T_i=1) = Y_i$ is always observed and
 $Y_i(T_i=0)$, the value that $Y_i$ would have taken on if it were the
 case that $T_i=0$, is always unobserved.  Then $Y_i(T_i=0)$ is
 estimated with $Y_j$ from matched controls (i.e., among units for
@@ -140,7 +140,7 @@ large set of discrete covariates.  We offer below a "progressive
 coarsening" procedure that may help you rethink some of your
 coarsening choices by indicating how many more observations you would
 recover by loosening up the coarsening level for each variable.  But
-if the remaining sample is still too small, the only possibilites
+if the remaining sample is still too small, the only possibilities
 involve collecting more data; setting the coarsening level
 artificially large and relying on theory to rule out some of the model
 dependence; or living with the model dependence and increasing the
@@ -177,7 +177,7 @@ whether one matching solution dominates others; see
 Our functions compute these bin sizes automatically using automated
 histogram methods (and with smaller bins than would typically be
 chosen in running CEM), or they can optionally be set by the user, so
-long as this level is fixed through all subseqent matching.  Then, we
+long as this level is fixed through all subsequent matching.  Then, we
 cross-tabulate the discretized variables as $X_1\times ... \times
 X_k$ for the treated and control groups separately, and record the
 $k$-dimensional relative frequencies for the treated $f_{\ell_1\cdots
@@ -192,7 +192,7 @@ and where the summation is over all cells of the multivariate
 histogram, but is feasible to compute because it contains at most $n$
 nonzero terms.  The $\mathcal L_1$ measure^[Prior to version 1.0.90 of the **cem** package the $\mathcal L_1$ measure did not include the factor $\frac12$.] varies in $[0,1]$.  Perfect (up to
 discretization) global balance results in $\mathcal L_1=0$, and
-$\mathcal L_1=1$ indicates complete separation of the multimensional
+$\mathcal L_1=1$ indicates complete separation of the multidimensional
 histograms.  Any value in the interval $(0,1)$ indicates the amount of
 difference between $k$-dimensional frequencies of the two groups.
 
@@ -214,10 +214,10 @@ CEM may be run by installing the program directly, as indicated below,
 or by using the alternative interface to CEM provided by MatchIt
 (<https://gking.harvard.edu/matchit>, [@HoImaKin07a]).  Using
 CEM directly is faster.  The MatchIt interface is easier for some
-applications and works seemlessly with Zelig
+applications and works seamlessly with Zelig
 (<https://gking.harvard.edu/zelig>) for estimating causal effects
 after matching, but presently only offers a subset of features of the
-R version.  A Stata verison of CEM is also available at the CEM web
+R version.  A Stata version of CEM is also available at the CEM web
 site, <https://gking.harvard.edu/cem>.
 
 ## Installation {#sec-install}
@@ -296,7 +296,7 @@ We show here how to use CEM through a simple running example: the
 National Supported Work (NSW) Demonstration data, also known as the
 Lalonde data set [@Lalonde86].  This program provided training to
 selected individuals for 12-18 months and help finding a job in the
-hopes of increasing their' earnings.  The treatment variable,
+hopes of increasing their earnings.  The treatment variable,
 `treated`, is 1 for participants (the treatment group) and 0 for
 nonparticipants (the control group).  The key outcome variable is
 earnings in 1978 (`re78`).  
@@ -347,7 +347,7 @@ data(LeLonde)
 set.seed(123)
 ```
 
-We remove missing data from the the data set before starting the
+We remove missing data from the data set before starting the
 analysis (we show better procedures for dealing with missing data in
 Section [Matching and Missing Data](#s-mv)).
 
@@ -446,13 +446,13 @@ any stratum that does not have at least one observation for each
 unique value of the treatment variable.
 
 To run this algorithm, we must choose a type of coarsening for each
-covariate.  We show how this is done this via a fully automated
-procedures in Section [Automated Coarsening](#s-cem-auto).  Then we show how to use
+covariate.  We show how this is done via a fully automated
+procedure in Section [Automated Coarsening](#s-cem-auto).  Then we show how to use
 explicit prior knowledge to choose the coarsening in Section
 [Coarsening by Explicit User Choice](#s-cem-user), which is normally preferable when feasible.
 
 In CEM, the treatment variable may be *dichotomous* or
-*mutichotomous*.  Alternatively, `cem` may be used for
+*multichotomous*.  Alternatively, `cem` may be used for
 *randomized block experiments* without specifying a treatment
 variable; in this case no strata are deleted and the treatment
 variable is (randomly) assigned to units within each strata to ensure
@@ -540,7 +540,7 @@ For example, variable `q1` has the following levels
 levels(Le$q1)
 ```
 
-Notice that the levels are not ordered in the original data set. One can possibly tranform the variable `q1` from `factor` to ordered factor using the command `ordered` in R or
+Notice that the levels are not ordered in the original data set. One can possibly transform the variable `q1` from `factor` to ordered factor using the command `ordered` in R or
 may want to group them in three groups as follows: 
 
 ```{r}
@@ -610,7 +610,7 @@ as a consequence of the matching procedure.  If you are dissatisfied
 with the number of observations available after matching, and you feel
 that it is substantively appropriate to coarsen further, then just
 increase the coarsening (by using fewer cutpoints).  The result will
-be additional matches and of course a concommitant increase in the
+be additional matches and of course a concomitant increase in the
 maximum possible imbalance between the treated and control groups.
 This is easy with CEM because CEM is a monotonic imbalance bounding
 (MIB) method, which means that increasing the imbalance on one
@@ -620,7 +620,7 @@ tinker with the solution one variable at a time to quickly produce a
 satisfactory result, if one is feasible.
 
 If, however, you feel that additional coarsening is not appropriate,
-than too few obserations may indicate that your data contains
+then too few observations may indicate that your data contains
 insufficient information to estimate the causal effects of interest
 without model dependence; in that situation, you either give up or
 will have to attempt adjusting for the pre-treatment covariates via
@@ -728,7 +728,7 @@ avoid the slight inconvenience of needing to use weights.
 The function `k2k` accomplishes this by pruning observations from
 a `cem` solution within each stratum until the solution contains
 the same number of treated and control units in all strata.  Pruning
-occurs within a stratum (for which observations are indistuinguishable
+occurs within a stratum (for which observations are indistinguishable
 to cem proper) by using nearest neighbor selection using a distance
 function specified by the user (including `euclidean`,
 `maximum`, `manhattan`, `canberra`, `binary`, or
@@ -843,7 +843,7 @@ att(mat, re78 ~ treated + re74 , data = LL, model="linear")
 att(mat, re78 ~ treated + re74 , data = LL, model="linear-RE")
 ```
 
-- `logistic` or `logit` for dichotomous response variable^[We do not provide an example here, model the syntax is the same for the other models.],  for homogeneous treatment effect.
+- `logistic` or `logit` for dichotomous response variable^[We do not provide an example here, the syntax is the same for the other models.],  for homogeneous treatment effect.
 
 - `forest` or `rf` for random forest  model, also for non-homogeneous treatment effect. It accepts continuous, dichotomous or counting outcomes.
 
@@ -1113,7 +1113,7 @@ out
 
 ## Creating paired samples
 
-In same cases, it is useful to apply CEM so some data to create paired matched samples.
+In some cases, it is useful to apply CEM to some data to create paired matched samples.
 Given an output of `cem`, the function `pair` produces two sets of indexes corresponding to pair matched units.
 
 ```{r}
@@ -1139,7 +1139,7 @@ psample$paired[1:100]
 ```
 
 the remaining observations are then matched and the final list of all paired units is
-contained in the filed `full.paired`
+contained in the field `full.paired`
 
 ```{r}
 table(psample$full.paired)

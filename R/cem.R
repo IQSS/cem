@@ -88,9 +88,11 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
 	   bigdata <- rbind(bigdata, datalist[[i]])
 
     rownames(bigdata) <- 1:(dim(bigdata)[1])
+    # k2k matching is applied below, on the strata assigned to the units
+    # across the imputed data sets, and not on the stacked data
 	mat <- cem.main(treatment=treatment, data=bigdata, cutpoints = cutpoints,  drop=drop, 
-               k2k=k2k, method=method, mpower=mpower, 
-			   verbose = verbose, baseline.group=baseline.group,keep.all=keep.all, k2k.ratio=k2k.ratio)
+               k2k=FALSE, method=method, mpower=mpower, 
+			   verbose = verbose, baseline.group=baseline.group,keep.all=keep.all)
 	
 	for(i in 1:nd){
      all <- c(1:n + (i-1)*n )
@@ -133,6 +135,9 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
     }
     obj$imbalance <- imbalance
     obj$k2k <- k2k
+    # the weights depend on the number of matched units of this solution
+    if (!is.null(treatment))
+        obj$tab <- cem.summary(obj = obj, verbose = 0)
     obj$w <- cem.weights(obj)
     class(obj) <- "cem.match"
     if (k2k) 
@@ -175,11 +180,16 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
     }
     obj$imbalance <- imbalance
     obj$k2k <- k2k
+    if (!is.null(treatment))
+        obj$tab <- cem.summary(obj = obj, verbose = 0)
     obj$w <- cem.weights(obj)
+    if (k2k) {
+        # same k2k solution as in the first data set
+        obj$w <- tmp$w
+        obj$k2k.sets <- tmp$k2k.sets
+        obj$k2k.ratio <- tmp$k2k.ratio
+    }
     class(obj) <- "cem.match"
-#    if (k2k) 
-#        obj <- k2k(obj, data=datalist[[i]], method = method, mpower = mpower, 
-#            verbose = verbose)
     if (!is.null(treatment)) 
         tab <- cem.summary(obj = obj, verbose = verbose)
     obj$tab <- tab
@@ -189,18 +199,25 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
 
 
 	if(eval.imbalance  & !is.null(treatment) && any(list.obj[[1]]$matched)){
-    avg.data <- datalist[[1]]
-    nv <- length(colnames(datalist[[1]]))
+    # the imbalance is evaluated on one data set which summarizes the
+    # imputed ones: the mean of the numeric variables and the most
+    # frequent value of the categorical ones, across all the imputed data
+    avg.data <- L1datalist[[1]]
+    nv <- length(colnames(avg.data))
     for(j in 1:nv){ 
 	 if(is.numeric(avg.data[,j]) || is.integer(avg.data[,j])){
 	  for(i in 2:nd)
        avg.data[,j] <- avg.data[,j] + L1datalist[[i]][,j]
 	  avg.data[,j] <- avg.data[,j]/nd
 	 } else {
-	  tmp <- NULL
-      for(i in 2:nd)
-	   tmp <- cbind(tmp, L1datalist[[i]][,j])
-	   avg.data[,j] <- factor(apply(tmp, 1, function(x) x[which.max(table(x))[1]])) 
+	  tmp <- sapply(1:nd, function(i) as.character(L1datalist[[i]][,j]))
+	  tmp <- apply(matrix(tmp, ncol=nd), 1, function(x){
+	   tx <- table(x)
+	   if(length(tx)==0) return(NA)
+	   names(tx)[which.max(tx)]
+	  })
+	  lv <- if(is.factor(avg.data[,j])) levels(avg.data[,j]) else sort(unique(tmp))
+	  avg.data[,j] <- factor(tmp, levels=lv)
 	 }
      }
 	 

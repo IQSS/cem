@@ -9,7 +9,8 @@ Authors@R: c(person("Stefano M.", "Iacus", email = "smiacus@gmail.com", role = c
 	)
 Depends: tcltk, lattice
 Imports: MatchIt, combinat, randomForest, nlme, survival
-Suggests: Amelia(>= 1.2-0), knitr, rmarkdown
+Suggests: Amelia(>= 1.2-0), knitr, rmarkdown, testthat (>= 3.0.0)
+Config/testthat/edition: 3
 VignetteBuilder: knitr
 Maintainer: Stefano M. Iacus <smiacus@gmail.com>
 Description: Implementation of the Coarsened Exact Matching algorithm discussed 

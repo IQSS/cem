@@ -87,6 +87,31 @@ NEWS in CEM version 1.1.32
   levels (pairwise and baseline comparisons, control level, numeric
   dose), the Cox model, treatments not coded 0/1, 1:k matching,
   character variables and empty matching solutions
+* multiply imputed data (cem() with `data' and `datalist'): the CEM
+  weights are now computed with the number of matched units of the
+  final solution (they were scaled with counts taken from the stacked
+  data, which changed slightly the estimates of models with
+  covariates); the data set used to evaluate the imbalance takes the
+  most frequent value of the categorical variables across all the
+  imputed data sets (the first one was skipped and the value selected
+  was not always the most frequent); k2k matching is no longer run a
+  first time on the stacked data
+* warnings that could confuse the user are replaced by notes:
+  att() with model="logit" no longer shows the warning of glm() about
+  "non-integer #successes", due to the CEM weights, and prints a note
+  once per session; imbalance() prints a note instead of the warning
+  of chisq.test() for categorical variables with small counts, and a
+  note instead of a warning when the treatment has more than 2 groups
+* imbalance() stops with a clear message if `group' and `data' have
+  different lengths
+* added a citation file: citation("cem") returns the references of
+  the method and of the software
+* added a suite of tests (tests/testthat) covering the fixes and the
+  new features of this version, and a GitHub Actions workflow that runs
+  R CMD check on Linux, macOS and Windows
+* fixed several typos in the vignette and in a message of k2k()
+* removed unused code: old.cem.weights() and the commented exports in
+  NAMESPACE
 * changed the e-mail address of the package maintainer
 * removed files no longer needed: jss.cls, the outdata*.csv files in
   vignettes/ and a backup copy of k2k.R

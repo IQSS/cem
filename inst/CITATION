@@ -1,0 +1,45 @@
+citHeader("To cite the cem package in publications, please use the first two references for the method and the third one for the software:")
+
+bibentry(bibtype = "Article",
+  title   = "Causal Inference without Balance Checking: Coarsened Exact Matching",
+  author  = c(person("Stefano M.", "Iacus"), person("Gary", "King"), person("Giuseppe", "Porro")),
+  journal = "Political Analysis",
+  year    = "2012",
+  volume  = "20",
+  number  = "1",
+  pages   = "1--24",
+  doi     = "10.1093/pan/mpr013"
+)
+
+bibentry(bibtype = "Article",
+  title   = "Multivariate Matching Methods That Are Monotonic Imbalance Bounding",
+  author  = c(person("Stefano M.", "Iacus"), person("Gary", "King"), person("Giuseppe", "Porro")),
+  journal = "Journal of the American Statistical Association",
+  year    = "2011",
+  volume  = "106",
+  number  = "493",
+  pages   = "345--361",
+  doi     = "10.1198/jasa.2011.tm09599"
+)
+
+bibentry(bibtype = "Article",
+  title   = "{cem}: Software for Coarsened Exact Matching",
+  author  = c(person("Stefano M.", "Iacus"), person("Gary", "King"), person("Giuseppe", "Porro")),
+  journal = "Journal of Statistical Software",
+  year    = "2009",
+  volume  = "30",
+  number  = "9",
+  pages   = "1--27",
+  doi     = "10.18637/jss.v030.i09"
+)
+
+bibentry(bibtype = "Article",
+  title   = "A Theory of Statistical Inference for Matching Methods in Causal Research",
+  author  = c(person("Stefano M.", "Iacus"), person("Gary", "King"), person("Giuseppe", "Porro")),
+  journal = "Political Analysis",
+  year    = "2019",
+  volume  = "27",
+  number  = "1",
+  pages   = "46--68",
+  doi     = "10.1017/pan.2018.29"
+)

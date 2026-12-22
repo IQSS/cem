@@ -512,7 +512,7 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000,
  }
 
   if(mod=="glm"){
-   out <- do.call(mod, list(formula=formula, data=data, weights=obj$w,family="binomial"))
+   out <- quiet.glm(do.call(mod, list(formula=formula, data=data, weights=obj$w,family="binomial")))
    fit <- fitted(out)
    response <- all.vars(formula)[attr(terms(formula),"response")]
    tmp.data <- data
@@ -654,6 +654,25 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000,
  out
 }
 
+# glm() with the binomial family warns about "non-integer #successes"
+# when the weights are not integers, as the CEM weights are. The
+# estimates are those of the weighted likelihood, so the warning is
+# replaced by a note, printed once per session.
+quiet.glm <- function(expr){
+ noted <- FALSE
+ out <- withCallingHandlers(expr, warning = function(w){
+  if(grepl("non-integer #successes", conditionMessage(w))){
+   noted <<- TRUE
+   invokeRestart("muffleWarning")
+  }
+ })
+ if(noted && !isTRUE(getOption("cem.glm.note.shown"))){
+  message("Note: the logistic model is estimated by weighted likelihood with the CEM weights, which are not integers. This is the intended use: the corresponding warning of glm() is not shown.")
+  options(cem.glm.note.shown = TRUE)
+ }
+ out
+}
+
 # Fits one model on the units with positive weights and returns the
 # table of coefficients with columns Estimate, Std. Error, t value, p-value
 att.fit <- function(mod, formula, data, w){
@@ -663,7 +682,7 @@ att.fit <- function(mod, formula, data, w){
  if(mod=="lm")
   cf <- summary(do.call(lm, list(formula=formula, data=d, weights=as.name(".cem.weights"))))$coefficients
  if(mod=="glm")
-  cf <- summary(do.call(glm, list(formula=formula, data=d, weights=as.name(".cem.weights"), family="binomial")))$coefficients
+  cf <- summary(quiet.glm(do.call(glm, list(formula=formula, data=d, weights=as.name(".cem.weights"), family="binomial"))))$coefficients
  if(mod=="coxph"){
   cf <- summary(do.call(coxph, list(formula=formula, data=d, weights=as.name(".cem.weights"), robust=TRUE)))$coefficients
   se.col <- if("robust se" %in% colnames(cf)) "robust se" else "se(coef)"

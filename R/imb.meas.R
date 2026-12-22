@@ -113,6 +113,8 @@ weights, grouping = NULL)
 imbalance <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = NULL){
  if (!is.data.frame(data))
         stop("Data must be a dataframe", call. = FALSE)
+ if (length(group) != NROW(data))
+        stop("`group' must have one element for each row of `data'", call. = FALSE)
  data <- char2factor(data)
 
   if(!is.null(drop)){
@@ -162,7 +164,7 @@ imbalance <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = N
  globalL1 <- L1.meas(group=group, data=data, breaks=breaks, weights=weights)
 	
  if(length(lv)>2){
-  warning("\nMore than 2 groups, no univariate measures of imbalance will be calculated.\n")
+  message("Note: the treatment has more than 2 groups, only the multivariate measure of imbalance is calculated.")
   out <- list(L1=globalL1)
  } else {
   idx1 <- which(group==lv[1])
@@ -194,6 +196,7 @@ imbalance <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = N
   rownames(tab) <- vnames
   colnames(tab) <- c("statistic", "type","L1", "min", "25%",  "50%",  "75%", "max")
 
+  small.counts <- NULL
   for (i in 1:nv){
    # the original (uncoarsened) variable is passed: L1.meas coarsens
    # it according to `breaks'
@@ -206,11 +209,23 @@ imbalance <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = N
     t1 <- table(data[idx1,i])
     t2 <- table(data[idx2,i])
     keep <- which(t1>0 & t2>0)
-    tab[i,1] <- as.numeric(chisq.test(cbind(t1[keep],t2[keep]))$statistic)   
+    # chisq.test() warns when the expected counts are small: the user
+    # is informed with a single message at the end
+    tab[i,1] <- withCallingHandlers(
+     as.numeric(chisq.test(cbind(t1[keep],t2[keep]))$statistic),
+     warning = function(w){
+      if(grepl("Chi-squared approximation", conditionMessage(w))){
+       small.counts <<- c(small.counts, vnames[i])
+       invokeRestart("muffleWarning")
+      }
+     })
     tab[i,4:8] <- NA  
     tab[i,2] <- "(Chi2)"
    }
   }
+  if(length(small.counts)>0)
+   message(sprintf("Note: the chi-square statistic of %s is based on small counts in some categories and may be inaccurate.",
+    paste(sprintf("`%s'", small.counts), collapse=", ")))
   out <- list(tab=tab, L1=globalL1)
  }
  	

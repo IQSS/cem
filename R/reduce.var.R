@@ -52,7 +52,7 @@ char2factor <- function(data){
 factor2numeric <- function(data, vars, what="k2k"){
  idf <- which(sapply(vars, function(v) is.factor(data[[v]]) | is.character(data[[v]])))
  if(length(idf)>0){
-  cat(sprintf("\nTransforming factor/charater variable to numeric to calculate distance in %s matching...\n", what))
+  cat(sprintf("\nTransforming factor/character variable to numeric to calculate distance in %s matching...\n", what))
   for(v in vars[idf]){
    x <- factor(data[[v]])
    lv <- suppressWarnings(as.numeric(levels(x)))
