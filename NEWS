@@ -2,25 +2,25 @@ NEWS in CEM version 1.1.32
 * this version was prepared with the assistance of Claude (Anthropic),
   through Claude Code, for bug fixing, the new features listed below
   and the conversion of the vignette
-* new functions imbspace.shiny() and spacegraph.shiny(): the interactive
-  exploration of the space of matching solutions in the browser, based
-  on the suggested package `shiny'. They do what the Tcl/Tk windows of
-  imbspace.plot() and of the plot method of spacegraph() do (select a
-  solution with a click, edit its cutpoints or its call, run it and add
-  it to the plot) and return the selected solution. For the time being
-  they live side by side with the Tcl/Tk version
+* the interactive exploration of the space of matching solutions, i.e.
+  plot() of the objects returned by imbspace() and spacegraph(), is now
+  a page in the browser based on the suggested package `shiny': select
+  a solution with a click, edit its cutpoints or its call, run it and
+  add it to the plot; the selected solution is returned. It replaces
+  the Tcl/Tk windows, which have been removed. Without `shiny', or
+  when R is not interactive, only the plot is produced
+* the package no longer uses `tcltk': it can be installed and loaded
+  where Tcl/Tk is not available (e.g., macOS without XQuartz, servers
+  without a display)
+* plot() of a spacegraph object now honours `balance.metric', `N',
+  `xlim', `ylim', `main', `xlab' and `ylab' also when the plot is not
+  interactive
 * imbspace() no longer requires a matching solution obtained with
   cem(..., keep.all=TRUE): the coarsened data are obtained again from
   the data when needed. It failed with "dim(X) must have a positive
   length". It also gives clear errors when `data' is not the data set
   of the matching solution, and no longer fails when only one variable
   can be relaxed
-* the package no longer depends on `tcltk', which is now only suggested
-  and loaded on demand by the interactive windows of imbspace.plot()
-  and spacegraph.plot(). The package can therefore be installed and
-  loaded where Tcl/Tk is not available (e.g., macOS without XQuartz,
-  servers without a display); in that case the two functions print a
-  message and only produce the plot
 * cem() no longer fails with "subscript out of bounds" when no
   stratum contains units from all treatment groups: it now returns
   a `cem.match' object with zero matched units and zero weights and

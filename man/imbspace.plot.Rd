@@ -16,17 +16,28 @@ imbspace.plot(obj, group="1", data, explore=TRUE, verbose=1)
 }
 
 \details{
-For an interactive device a two panels plot is given. On the left panel
-the user can select a CEM solution and the number of cutpoints
-used in that matching solution is plotted as a parallel plot on the right
-plot. On exit (right-click on the left panel), the function returns
-all the cem solutions highlighted in the last selection of the user.
+In an interactive session, and with \code{explore=TRUE}, the solutions
+are explored in a page opened in the browser, which requires the
+\pkg{shiny} package. The page shows the plot of the solutions: the number
+of matched units on the horizontal axis and the imbalance on the vertical
+axis. A click on a point selects that solution: the selected solution is
+highlighted, and the solutions which have at least as many matched units
+and no larger imbalance are circled and listed in a table.
 
-For non-interactive devices, only the space of the solutions are plotted.
+The cutpoints of the selected solution are shown in one field for each
+variable. They can be edited, as any \R expression which returns a
+numeric vector (e.g. \code{c(17, 30, 40, 55)} or \code{seq(0, 40000,
+by=5000)}), and a new solution is obtained and added to the plot with the
+button \dQuote{Run CEM with these coarsenings}. Further arguments of
+\code{\link{cem}} can be given in the field \dQuote{Additional CEM args},
+e.g. \code{k2k=TRUE}. The fields are evaluated as \R code in the current
+\R session. The argument \code{data} is needed to run the new solutions.
 
-The window used to modify the selected solution requires the \pkg{tcltk}
-package and a working Tcl/Tk installation. When Tcl/Tk is not available,
-a message is printed and only the plot is produced.
+The button \dQuote{Done} (or closing the page) ends the session and the
+function returns the selected solution.
+
+When \R is not interactive, when \code{explore=FALSE} or when
+\pkg{shiny} is not installed, only the space of the solutions is plotted.
 
 This plot shows the tradeoff in matching as a function of
 imbalance and sample size.
@@ -38,8 +49,10 @@ units matched.
 
 } 
 \value{
-  \item{tab}{an invisible object containing the selection of cem solutions and their
-  coarsenings.}
+  \item{tab}{an object of class \code{selected.cem} with the cutpoints
+  (\code{breaks}), the number of matched units and the imbalance of the
+  selected solution; \code{NULL}, invisibly, when only the plot is
+  produced.}
 }
 \references{
 Iacus, King, Porro (2011) \doi{10.1198/jasa.2011.tm09599}
@@ -49,7 +62,7 @@ Iacus, King, Porro (2012) \doi{10.1093/pan/mpr013}
 Iacus, King, Porro (2019) \doi{10.1017/pan.2018.29}
 }
 \author{Stefano Iacus, Gary King, and Giuseppe Porro}
-\seealso{ \code{\link{imbspace}} }
+\seealso{ \code{\link{imbspace}}, \code{\link{spacegraph}} }
 \examples{
 \donttest{
 require(cem)

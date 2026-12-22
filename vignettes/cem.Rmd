@@ -287,10 +287,11 @@ features, which are described in this vignette where relevant:
   `imbalance` is now computed correctly (the multivariate measure was
   not affected), see Section
   [Basic Evaluation and Analysis of Unmatched Data](#s-basic);
-- the package no longer requires Tcl/Tk, and the space of matching
-  solutions produced by `imbspace` and `spacegraph` can also be explored
-  in the browser with the new functions `imbspace.shiny` and
-  `spacegraph.shiny`, see their help page.
+- the package no longer requires Tcl/Tk: the space of matching
+  solutions produced by `imbspace` and `spacegraph` is now explored in
+  the browser, through the `shiny` package, when these objects are
+  plotted in an interactive session; see the help pages of
+  `imbspace.plot` and `spacegraph`.
 
 The complete list of changes is in the file `NEWS` of the package.
 

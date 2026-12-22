@@ -1,4 +1,4 @@
-# the shiny counterpart of the interactive windows: the logic is tested
+# the interactive exploration of the solutions: the logic is tested
 # without a browser, the application through shiny::testServer()
 
 make_imbspace <- function() {
@@ -76,6 +76,19 @@ test_that("imbalance space: new solutions are measured as in imbspace()", {
     r <- suppressMessages(st$run.cem(st$coars[[i]]))
     expect_equal(c(r$n, r$y), c(st$pts$n[i], st$pts$y[i]))
   }
+  # the cutpoints as they are shown in the fields give the same solutions
+  for (i in seq_len(nrow(st$pts))) {
+    if (st$pts$Relaxed[i] == "<raw>") next
+    br <- space.parse.breaks(lapply(st$coars[[i]], space.deparse), st$coars[[i]])
+    expect_length(br$errors, 0)
+    r <- suppressMessages(st$run.cem(br$breaks))
+    expect_equal(c(r$n, r$y), c(st$pts$n[i], st$pts$y[i]))
+  }
+  x <- c(0.123456749, 5, 37431.6602)
+  expect_lte(space.round(x)[1], x[1])
+  expect_gte(space.round(x)[3], x[3])
+  expect_equal(space.round(x), x, tolerance = 1e-6)
+  expect_equal(space.round(c(0, 0.5, 1)), c(0, 0.5, 1))
   r <- st$run.cem(st$coars[[st$start]], "k2k=TRUE")
   expect_lte(r$n, st$pts$n[st$start])
   sel <- space.selected(st, st$pts, st$coars, st$start)
@@ -87,7 +100,11 @@ test_that("imbalance space: new solutions are measured as in imbspace()", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   expect_silent(space.draw(st, st$pts, st$start))
-  expect_null(imbspace.shiny(o$sp, o$LL))   # not interactive: only the plot
+  # not interactive: only the plot
+  expect_null(plot(o$sp, data = o$LL))
+  expect_null(plot(o$sp))
+  expect_null(plot(o$sp, group = "0", explore = FALSE))
+  expect_error(plot(o$sp, group = "7"), "not found")
 })
 
 test_that("imbalance space: the shiny application", {
@@ -153,6 +170,19 @@ test_that("spacegraph: calls are rerun and added to the space", {
   expect_equal(st$pts$n, sp$space$G0 + sp$space$G1)
   expect_error(st$run.call("none"), "no call")
   expect_error(st$run.call("1 + 1"), "matching solution")
+
+  # not interactive: only the plot, with the options of the user
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  expect_null(plot(sp))
+  expect_null(plot(sp, main = "Comparison", ylab = "L1", xlim = c(300, 50),
+                   ylim = c(0, 0.7)))
+  expect_null(plot(sp, N = "all", scale.var = FALSE))
+  expect_null(plot(sp, balance.metric = "mdiff"))
+  expect_null(plot(sp, balance.metric = "mdisc", explore = FALSE))
+  expect_error(plot(sp, balance.metric = "nope"))
+  st <- space.state.spacegraph(sp, objname = "sp", xlim = c(300, 50), verbose = 0)
+  expect_equal(space.limits(st, st$pts)$xlim, 1/sqrt(c(300, 50)))
 
   st <- space.state.spacegraph(sp, objname = "sp", verbose = 0)
   n0 <- nrow(st$pts)

@@ -1,8 +1,8 @@
-# Shiny version of the interactive exploration of the space of matching
-# solutions. These functions are the counterpart of the Tcl/Tk windows
-# opened by imbspace.plot() and spacegraph.plot(): the plot of the
-# solutions and the fields used to modify a solution live in the same
-# browser page.
+# Interactive exploration of the space of matching solutions, based on
+# shiny: the plot of the solutions and the fields used to modify a
+# solution live in the same browser page. This is what plot() opens for
+# `imbalance.space' and `spacegraph' objects in an interactive session;
+# the same code draws the plot when the session is not interactive.
 #
 # The code is organised in three layers:
 #  1. space.state.*(): translate an `imbalance.space' or a `spacegraph'
@@ -87,12 +87,29 @@ space.nearest <- function(st, pts, click, tol=15){
 	i
 }
 
+# cutpoints with 7 significant digits. The two extremes are rounded
+# outwards, so that the rounded cutpoints still cover all the data and
+# running them again gives the same solution
+space.round <- function(x, digits=7){
+	r <- signif(x, digits)
+	if(length(x) < 2 || any(!is.finite(x)))
+		return(r)
+	step <- function(v) if(v == 0) 0 else 10^(floor(log10(abs(v))) - digits + 1)
+	lo <- which.min(x)
+	hi <- which.max(x)
+	if(r[lo] > x[lo])
+		r[lo] <- signif(r[lo] - step(x[lo]), digits)
+	if(r[hi] < x[hi])
+		r[hi] <- signif(r[hi] + step(x[hi]), digits)
+	r
+}
+
 # text shown in the fields of the cutpoints
 space.deparse <- function(x){
 	if(is.null(x))
 		return("NULL")
 	if(is.numeric(x))
-		x <- signif(x, 7)
+		x <- space.round(x)
 	paste(deparse(x, width.cutoff=500), collapse="")
 }
 
@@ -232,11 +249,15 @@ space.draw <- function(st, pts, sel=integer(0)){
 		lcol <- c(lcol, if(st$show.method) "grey30" else pts$col[is.new][1])
 		lpch <- c(lpch, 18)
 	}
-	lab <- c(lab, "selected", "at least as good")
-	lcol <- c(lcol, "black", "black")
-	lpch <- c(lpch, 21, 1)
+	lbg <- rep(NA, length(lab))
+	if(length(sel) == 1){
+		lab <- c(lab, "selected", "at least as good")
+		lcol <- c(lcol, "black", "black")
+		lpch <- c(lpch, 21, 1)
+		lbg <- c(lbg, "orange", NA)
+	}
 	legend("top", legend=lab, col=lcol, pch=lpch,
-		pt.bg=c(rep(NA, length(lab) - 2), "orange", NA), horiz=TRUE, bty="n",
+		pt.bg=lbg, horiz=TRUE, bty="n",
 		xpd=TRUE, inset=c(0, -0.075), cex=0.85, pt.cex=1.2)
 	invisible(lim)
 }
@@ -246,19 +267,23 @@ space.draw <- function(st, pts, sel=integer(0)){
 # description of the space: `imbalance.space' objects
 # ---------------------------------------------------------------------
 
-space.state.imbspace <- function(obj, data, group="1", verbose=1){
+# `data' is only needed to run new solutions: it can be NULL when the
+# state is used to draw the plot
+space.state.imbspace <- function(obj, data=NULL, group="1", verbose=1){
 	if(!inherits(obj, "imbalance.space"))
 		stop("obj must be of class `imbalance.space'")
-	if(missing(data) || is.null(data) || !is.data.frame(data))
+	if(!is.null(data) && !is.data.frame(data))
 		stop("`data' must be the data frame used in cem() and imbspace()")
 	g <- sprintf("G%s", group)
 	if(!(g %in% colnames(obj$space)))
 		stop(sprintf("group `%s' not found: the groups are %s", group,
 			paste(sQuote(obj$match$g.names), collapse=", ")))
 	m <- obj$match
-	if(nrow(data) != length(m$strata))
-		stop(sprintf("`data' has %d rows but the matching solution was obtained on %d observations", nrow(data), length(m$strata)))
-	data <- char2factor(data)
+	if(!is.null(data)){
+		if(nrow(data) != length(m$strata))
+			stop(sprintf("`data' has %d rows but the matching solution was obtained on %d observations", nrow(data), length(m$strata)))
+		data <- char2factor(data)
+	}
 
 	sp <- obj$space
 	n <- sp[[g]]
@@ -287,6 +312,8 @@ space.state.imbspace <- function(obj, data, group="1", verbose=1){
 	# runs cem() with the new cutpoints and measures the solution in
 	# the same way as imbspace()
 	st$run.cem <- function(breaks, other.args=""){
+		if(is.null(data))
+			stop("the data are needed to run a new solution")
 		extra <- space.parse.args(other.args, env)
 		args <- list(treatment=m$treatment,
 			data=data[, c(m$vars, m$treatment), drop=FALSE],
@@ -659,40 +686,4 @@ space.run <- function(st, launch.browser=getOption("shiny.launch.browser", inter
 	if(inherits(res, "selected.cem"))
 		return(res)
 	invisible(NULL)
-}
-
-
-# ---------------------------------------------------------------------
-# user functions
-# ---------------------------------------------------------------------
-
-imbspace.shiny <- function(obj, data, group="1", verbose=1){
-	st <- space.state.imbspace(obj, data=data, group=group, verbose=verbose)
-	if(!interactive()){
-		space.draw(st, st$pts, st$start)
-		return(invisible(NULL))
-	}
-	if(!have.shiny())
-		stop("package `shiny' is required by imbspace.shiny(): install.packages(\"shiny\")")
-	space.run(st)
-}
-
-spacegraph.shiny <- function(obj, group="1",
-	method.col=list(cem="#0000ff75", mdm="#ff000075", psm="#00ff0075",
-	matchit="#FF880075"), balance.metric="L1", N="treated", scale.var=TRUE,
-	xlim=NULL, ylim=NULL, main=NULL, xlab=NULL, ylab=NULL, verbose=1){
-	objname <- paste(deparse(substitute(obj)), collapse="")
-	if(make.names(objname) != objname)
-		objname <- "obj"
-	st <- space.state.spacegraph(obj, objname=objname, group=group,
-		method.col=method.col, balance.metric=balance.metric, N=N,
-		scale.var=scale.var, xlim=xlim, ylim=ylim, main=main, xlab=xlab,
-		ylab=ylab, verbose=verbose)
-	if(!interactive()){
-		space.draw(st, st$pts, st$start)
-		return(invisible(NULL))
-	}
-	if(!have.shiny())
-		stop("package `shiny' is required by spacegraph.shiny(): install.packages(\"shiny\")")
-	space.run(st)
 }
