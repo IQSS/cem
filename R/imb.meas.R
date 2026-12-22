@@ -155,7 +155,6 @@ imbalance <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = N
  }
 
 
- tmp <- reduce.data(data, breaks=breaks)$data
  lv <- unique(na.omit(group))
 	
  globalL1 <- L1.meas(group=group, data=data, breaks=breaks, weights=weights)
@@ -194,7 +193,9 @@ imbalance <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = N
   colnames(tab) <- c("statistic", "type","L1", "min", "25%",  "50%",  "75%", "max")
 
   for (i in 1:nv){
-   tab[i,3] <- L1.meas(group, tmp[i], breaks=breaks,weights=weights)$L1
+   # the original (uncoarsened) variable is passed: L1.meas coarsens
+   # it according to `breaks'
+   tab[i,3] <- L1.meas(group, data[i], breaks=breaks,weights=weights)$L1
    if((is.numeric(data[,i]) | is.integer(data[,i])) ){
     tab[i,1] <- stdmean(data[idx1,i],weights[idx1]) - stdmean(data[idx2,i],weights[idx2])  
     tab[i,4:8] <- qt.w(x=data[idx1,i], wh=weights[idx1]) - qt.w(x=data[idx2,i], wh=weights[idx2])  

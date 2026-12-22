@@ -24,6 +24,12 @@ NEWS in CEM version 1.1.32
   issue #3)
 * print method for att() shows the full table of coefficients when
   the treatment enters the formula as a term like factor(treatment)
+* imbalance(): fixed the univariate L1 measures of numeric variables.
+  The variables were coarsened twice (the bin indexes were cut again
+  with the breaks defined on the original scale), so most continuous
+  variables fell into a single bin and their L1 was reported as 0.
+  The multivariate L1 and the other univariate statistics were
+  not affected (GitHub issue #1)
 * k2k(): fixed the transformation of factor/character variables to
   numeric, which was applied to the wrong columns
 
