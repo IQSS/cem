@@ -1,7 +1,7 @@
 Package: cem
 Type: Package
 Title: Coarsened Exact Matching
-Version: 1.1.32
+Version: 1.1.33
 Authors@R: c(person("Stefano M.", "Iacus", email = "smiacus@gmail.com", role = c("aut", "cre")),
 	person("Gary", "King", email = "king@harvard.edu", role = c("aut")),
 	person("Giuseppe", "Porro", email = "giuseppe.porro@uninsubria.it", role = c("aut")),

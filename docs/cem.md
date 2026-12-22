@@ -7,7 +7,7 @@ CEM: Software for Coarsened Exact Matching
 - Gary King (Institute for Quantitative Social Science, Harvard University, Cambridge MA, USA; <https://GKing.harvard.edu/>, king@harvard.edu)
 - Giuseppe Porro (DiDEC Dipartimento di Diritto, Economia e Culture, Università dell'Insubria, Como, Italy; giuseppe.porro@uninsubria.it)
 
-Version 1.1.32 – December 22, 2026
+Version 1.1.33 – December 22, 2026
 
 - [1 Introduction](#1-introduction)
 - [2 Setup](#2-setup)
@@ -15,7 +15,7 @@ Version 1.1.32 – December 22, 2026
   - [2.2 Installation](#sec-install)
   - [2.3 Loading CEM](#sec-load)
   - [2.4 Updating CEM](#24-updating-cem)
-  - [2.5 What is New in Version 1.1.32](#s-news)
+  - [2.5 What is New in Version 1.1.33](#s-news)
 - [3 A User’s Guide](#3-a-users-guide)
   - [3.1 Basic Evaluation and Analysis of Unmatched Data](#s-basic)
   - [3.2 Coarsened Exact Matching](#sec-cem)
@@ -273,7 +273,7 @@ library(cem)
 
 <a name="s-news"></a>
 
-## 2.5 What is New in Version 1.1.32
+## 2.5 What is New in Version 1.1.33
 
 This version of the package fixes several problems and adds some new
 features, which are described in this vignette where relevant:
