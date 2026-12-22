@@ -55,6 +55,9 @@ NEWS in CEM version 1.1.32
   units, inside each stratum. The matched sets are returned in the new
   element `k2k.sets' of the output, also for the default 1:1 case.
   Results for ratio=1 are unchanged (GitHub issue #9)
+* the vignette and the examples of att() and cem() now set the seed of
+  the random number generator, so that the results of the random
+  procedures (random forests, random k2k matching) are reproducible
 * removed files no longer needed: jss.cls, the outdata*.csv files in
   vignettes/ and a backup copy of k2k.R
 

@@ -152,6 +152,8 @@ Shimazaki, Shinomoto (2007) \doi{10.1162/neco.2007.19.6.1503}
 \examples{
 \donttest{
 data(LL)
+# k2k matching without a distance is random: set the seed to reproduce the results
+set.seed(123)
 
    
 todrop <- c("treated","re78")

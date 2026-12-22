@@ -314,6 +314,8 @@ has_amelia <- requireNamespace("Amelia", quietly = TRUE)
 ```{r}
 require(cem)
 data(LeLonde)
+# some procedures used below are random: fix the seed for reproducibility
+set.seed(123)
 ```
 
 We remove missing data from the the data set before starting the

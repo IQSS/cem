@@ -86,6 +86,8 @@ Iacus, King, Porro (2019) \doi{10.1017/pan.2018.29}
 
 \examples{ 
 data(LL)
+# random forests are random procedures: set the seed to reproduce the results
+set.seed(123)
 
 # cem match: automatic bin choice
 mat <- cem(treatment="treated",data=LL, drop="re78", keep.all=TRUE)
