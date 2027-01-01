@@ -54,6 +54,10 @@ L1.meas <- function(group, data, drop=NULL, breaks=NULL, weights, grouping = NUL
 cem.imbalance <- function(group, data, collapsed = TRUE, reduced = TRUE, breaks = NULL, 
 weights, grouping = NULL)  
 {    
+    # levels without observations are not groups: they would enter the
+    # table of the frequencies as empty rows and inflate the measure
+    if(is.factor(group))
+     group <- droplevels(group)
     lv <- unique(na.omit(group))
     if (is.null(breaks)) {
         vars <- colnames(data)

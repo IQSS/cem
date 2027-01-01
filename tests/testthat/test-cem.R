@@ -93,3 +93,41 @@ test_that("balanced treatment groups keep one index vector per group", {
     expect_identical(fit$group.len, c(G0 = 2L, G1 = 2L))
   }
 })
+
+test_that("levels of the treatment without observations are not groups", {
+  # GitHub issue #27
+  d <- data.frame(tr = factor(c(0, 1, 0, 1), levels = c(0, 1, 2)),
+                  x = c("a", "a", "b", "b"))
+  expect_message(m <- cem("tr", d), "no observations for the level")
+  expect_equal(sum(m$matched), 4)
+  expect_equal(m$g.names, c("0", "1"))
+  expect_equal(m$w, rep(1, 4))
+
+  data(LL, package = "cem", envir = environment())
+  LL3 <- LL
+  LL3$treated <- factor(LL3$treated, levels = c(0, 1, 2))
+  m0 <- quiet(cem("treated", LL, drop = "re78"))
+  m3 <- quiet(cem("treated", LL3, drop = "re78"))
+  expect_identical(m3$matched, m0$matched)
+  expect_equal(m3$w, m0$w)
+  expect_equal(m3$imbalance$L1$L1, m0$imbalance$L1$L1)
+  expect_equal(m3$imbalance$tab, m0$imbalance$tab)
+  # the measures of imbalance called directly
+  i0 <- quiet(imbalance(LL$treated, LL, drop = c("treated", "re78")))
+  i3 <- quiet(imbalance(LL3$treated, LL, drop = c("treated", "re78")))
+  expect_equal(i3$L1$L1, i0$L1$L1)
+  expect_equal(i3$tab, i0$tab)
+  br <- i0$L1$breaks
+  expect_equal(L1.meas(LL3$treated, LL, drop = c("treated", "re78"), breaks = br)$L1,
+               L1.meas(LL$treated, LL, drop = c("treated", "re78"), breaks = br)$L1)
+  # att() on the data with the empty level
+  a0 <- quiet(att(m0, re78 ~ treated, data = LL))
+  a3 <- quiet(att(m3, re78 ~ treated, data = LL3))
+  expect_equal(a3$att.model, a0$att.model)
+  # imputed data: one message
+  expect_message(ml <- cem("treated", datalist = list(LL3, LL3), drop = "re78"),
+                 "no observations for the level")
+  expect_equal(ml[[1]]$g.names, c("0", "1"))
+  expect_gt(sum(ml[[1]]$matched), 0)
+})
+

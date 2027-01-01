@@ -290,7 +290,7 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000,
    keep <- which(obj$w > 0)
    cdata <- data[keep, , drop=FALSE]
    cdata$.cem.weights <- obj$w[keep]
-   out <- do.call(coxph, list(formula=formula, data=cdata, weights=as.name(".cem.weights"), robust=TRUE))
+   out <- do.call(coxph, list(formula=surv.formula(formula), data=cdata, weights=as.name(".cem.weights"), robust=TRUE))
    cf <- summary(out)$coefficients
    se.col <- if("robust se" %in% colnames(cf)) "robust se" else "se(coef)"
    att.model <- rbind(cf[, "coef"], cf[, se.col], cf[, "z"], cf[, "Pr(>|z|)"])
@@ -684,7 +684,7 @@ att.fit <- function(mod, formula, data, w){
  if(mod=="glm")
   cf <- summary(quiet.glm(do.call(glm, list(formula=formula, data=d, weights=as.name(".cem.weights"), family="binomial"))))$coefficients
  if(mod=="coxph"){
-  cf <- summary(do.call(coxph, list(formula=formula, data=d, weights=as.name(".cem.weights"), robust=TRUE)))$coefficients
+  cf <- summary(do.call(coxph, list(formula=surv.formula(formula), data=d, weights=as.name(".cem.weights"), robust=TRUE)))$coefficients
   se.col <- if("robust se" %in% colnames(cf)) "robust se" else "se(coef)"
   cf <- cf[, c("coef", se.col, "z", "Pr(>|z|)"), drop=FALSE]
  }
@@ -811,3 +811,22 @@ summary.cem.att <- function(object, ...) {
 	}
 }
 
+
+# Makes the functions of the survival package used inside a formula, like
+# Surv() and strata(), visible to the formula even when the package is
+# not attached. Versions of survival before 3.8-1 look for them only in
+# the environment of the formula, and Surv(time, status) ~ treatment
+# failed with "could not find function Surv" without library(survival).
+# Functions with these names already visible to the formula are kept.
+surv.formula <- function(formula){
+ parent <- environment(formula)
+ if(is.null(parent))
+  parent <- globalenv()
+ env <- new.env(parent=parent)
+ for(f in c("Surv", "strata", "cluster", "frailty", "pspline", "ridge")){
+  if(!exists(f, envir=parent, mode="function"))
+   assign(f, getExportedValue("survival", f), envir=env)
+ }
+ environment(formula) <- env
+ formula
+}

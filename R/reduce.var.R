@@ -46,6 +46,26 @@ char2factor <- function(data){
  data
 }
 
+# removes the levels without observations from a factor treatment: an
+# empty level is not a treatment group and would make it impossible to
+# find strata with units from all groups. A message tells the user,
+# unless `quiet' is TRUE
+drop.unused.treatment <- function(data, treatment, quiet=FALSE){
+ if(!is.data.frame(data) || is.null(treatment) || length(treatment) != 1)
+  return(data)
+ x <- data[[treatment]]
+ if(!is.factor(x))
+  return(data)
+ unused <- setdiff(levels(x), as.character(unique(x[!is.na(x)])))
+ if(length(unused) == 0)
+  return(data)
+ if(!quiet)
+  message(sprintf("\nThe treatment variable `%s' has no observations for the level(s) %s: they are dropped and not considered as treatment groups.",
+   treatment, paste(sQuote(unused), collapse=", ")))
+ data[[treatment]] <- droplevels(x)
+ data
+}
+
 # transforms the factor/character variables in `vars' to numeric
 # for the calculation of distances: the values of the levels are
 # used if they are numbers, the integer codes of the levels otherwise

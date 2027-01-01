@@ -25,6 +25,16 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
     data <- char2factor(data)
     if(!is.null(datalist) && is.list(datalist) && !is.data.frame(datalist))
      datalist <- lapply(datalist, char2factor)
+    # levels of the treatment without observations are not treatment groups
+    if(!is.null(treatment)){
+     has.data <- is.data.frame(data)
+     data <- drop.unused.treatment(data, treatment)
+     # the message is given once, not for each imputed data set
+     if(!is.null(datalist) && is.list(datalist) && !is.data.frame(datalist)){
+      for(d in seq_along(datalist))
+       datalist[[d]] <- drop.unused.treatment(datalist[[d]], treatment, quiet=(has.data | d > 1))
+     }
+    }
     L1data <- data
 	L1datalist <- datalist
     if(k2k)  keep.all <- TRUE

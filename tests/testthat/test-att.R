@@ -114,3 +114,25 @@ test_that("treatments with more than two levels: pairwise and baseline compariso
   expect_true(isTRUE(e$dose))
   expect_null(e$TE)
 })
+
+test_that("the Cox model does not need the survival package attached", {
+  # survival before 3.8-1 looks for Surv() only in the environment of
+  # the formula: att() makes it visible
+  f <- Surv(time, status) ~ treated
+  g <- surv.formula(f)
+  e <- environment(g)
+  expect_false(identical(e, environment(f)))
+  expect_identical(parent.env(e), environment(f))
+  expect_identical(g[[2]], f[[2]])
+  if (!("package:survival" %in% search())) {
+    expect_true(exists("Surv", envir = e, inherits = FALSE))
+    expect_identical(get("Surv", envir = e), survival::Surv)
+  }
+  # a function of the user with the same name is not masked
+  Surv <- function(...) stop("mine")
+  h <- surv.formula(y ~ x)
+  expect_false(exists("Surv", envir = environment(h), inherits = FALSE))
+  expect_true(exists("strata", envir = environment(h), inherits = FALSE) ||
+                "package:survival" %in% search())
+})
+

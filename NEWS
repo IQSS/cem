@@ -21,6 +21,18 @@ NEWS in CEM version 1.1.33
   length". It also gives clear errors when `data' is not the data set
   of the matching solution, and no longer fails when only one variable
   can be relaxed
+* levels of a factor treatment variable without observations (e.g.
+  after subsetting a study with three arms) are no longer considered
+  as treatment groups: cem() drops them with a message. It returned no
+  matched units, and failed with "subscript out of bounds" in version
+  1.1.31 (GitHub issue #27). imbalance(), L1.meas() and L1.profile()
+  also ignore such levels: they reported a wrong, larger, imbalance
+* att() with the Cox model no longer requires library(survival): with
+  versions of the survival package before 3.8-1 it failed with "could
+  not find function Surv"
+* the elements `group.idx' and `group.len' of a `cem.match' object are
+  correct also when the treatment groups have the same size (GitHub
+  pull request #28 by SufianTA). They were not used in the calculations
 * cem() no longer fails with "subscript out of bounds" when no
   stratum contains units from all treatment groups: it now returns
   a `cem.match' object with zero matched units and zero weights and
