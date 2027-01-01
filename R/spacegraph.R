@@ -1185,27 +1185,6 @@ randomCaliper <- function(match.obj, treatment,rawCP, caliper=0){
 ## These next functions do the random grouping
 
 ############################################################3
-## From "cem.R" in cegg, this function groups variables
-group.var <- function(x, groups){
-    n <- length(x)
-#    print(str(x))
-    tmp <- numeric(n)
-    ngr <- length(groups)
-    all.idx <- NULL
-     for(i in 1:ngr){
-      idx <- which(x %in% groups[[i]])
-       if(length(idx)>0){
-        tmp[idx] <- sprintf("g%.2d",i)
-        all.idx <- c(all.idx, idx)
-       }
-      }
-      if(length(all.idx)>0 && length(all.idx)<n)
-       tmp[-all.idx] <- x[-all.idx]
-    tmp <- factor(tmp)
-        return(tmp)
-}
-
-
 ## This is a modified chunk from the begining of the cem.R code
 group.data <- function(data,grouping){
         gn <- names(grouping)
