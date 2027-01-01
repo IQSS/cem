@@ -83,3 +83,13 @@ test_that("multiply imputed data: one solution, proper weights and imbalance", {
   p <- est$att.model["p-value", ]
   expect_true(all(p >= 0 & p <= 1))
 })
+
+test_that("balanced treatment groups keep one index vector per group", {
+  d <- data.frame(tr = c(0, 1, 0, 1), x = c("a", "a", "b", "b"))
+  m <- quiet(cem("tr", d))
+  imp <- quiet(cem("tr", data = d, datalist = list(d, d)))
+  for (fit in list(m, imp[[1]], imp[[2]])) {
+    expect_identical(fit$group.idx, list(G0 = c(1L, 3L), G1 = c(2L, 4L)))
+    expect_identical(fit$group.len, c(G0 = 2L, G1 = 2L))
+  }
+})

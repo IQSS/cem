@@ -124,8 +124,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
         obj$groups <- mat$groups[all]
         obj$g.names <- levels(obj$groups)
         obj$n.groups <- length(obj$g.names)
-        obj$group.idx <- sapply(obj$g.names, function(x) which(obj$groups == 
-            x))
+        obj$group.idx <- lapply(obj$g.names, function(x) which(obj$groups == x))
         names(obj$group.idx) <- paste("G", obj$g.names, sep = "")
         obj$group.len <- unlist(lapply(obj$group.idx, length))
         tmp <- find.strata(obj)
@@ -169,8 +168,7 @@ function (treatment=NULL, data = NULL, datalist=NULL, cutpoints = NULL,
         obj$groups <- mat$groups[all]
         obj$g.names <- levels(obj$groups)
         obj$n.groups <- length(obj$g.names)
-        obj$group.idx <- sapply(obj$g.names, function(x) which(obj$groups == 
-            x))
+        obj$group.idx <- lapply(obj$g.names, function(x) which(obj$groups == x))
         names(obj$group.idx) <- paste("G", obj$g.names, sep = "")
         obj$group.len <- unlist(lapply(obj$group.idx, length))
         tmp <- list.obj[[1]]

@@ -58,7 +58,7 @@ function (treatment=NULL, data, cutpoints = NULL,  drop=NULL,
 		obj$groups <- groups
 		obj$g.names <- levels(obj$groups)
 		obj$n.groups <- length(obj$g.names)
-		obj$group.idx <- sapply(obj$g.names, function(x) which(obj$groups==x))
+		obj$group.idx <- lapply(obj$g.names, function(x) which(obj$groups==x))
 		names(obj$group.idx) <- paste("G",obj$g.names,sep="")
 		obj$group.len <- unlist(lapply(obj$group.idx, length))
         
