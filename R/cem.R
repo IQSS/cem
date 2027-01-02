@@ -1,16 +1,18 @@
 group.var <- function(x, groups){ 
 	n <- length(x)
 	tmp <- numeric(n)
-	ngr <- length(groups)
 	all.idx <- NULL
-	 for(i in 1:ngr){
+	 for(i in seq_along(groups)){
 	  idx <- which(x %in% groups[[i]])
 	   if(length(idx)>0){
 		tmp[idx] <- sprintf("g%.2d",i) 
 		all.idx <- c(all.idx, idx)
 	   }
 	  } 
-	  if(length(all.idx)>0 && length(all.idx)<n)
+	  # A subset may contain none of the categories in the grouping.
+	  if(!length(all.idx))
+	   return(factor(x))
+	  if(length(all.idx)<n)
 	   tmp[-all.idx] <- x[-all.idx]
 	tmp <- factor(tmp)
 }

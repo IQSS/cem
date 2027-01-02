@@ -84,6 +84,21 @@ test_that("multiply imputed data: one solution, proper weights and imbalance", {
   expect_true(all(p >= 0 & p <= 1))
 })
 
+test_that("a grouping absent from a subset leaves other categories distinct", {
+  d <- data.frame(tr = c(0, 1, 0, 1), x = c("a", "a", "b", "c"))
+  ref <- quiet(cem("tr", d))
+  expect_equal(ref$matched, c(TRUE, TRUE, FALSE, FALSE))
+  for (groups in list(list(c("d", "e")), list())) {
+    m <- quiet(cem("tr", d, grouping = list(x = groups)))
+    expect_identical(m$matched, ref$matched)
+    expect_equal(m$w, ref$w)
+  }
+
+  # Grouping two categories that are present still creates a second match.
+  m <- quiet(cem("tr", d, grouping = list(x = list(c("b", "c")))))
+  expect_true(all(m$matched))
+})
+
 test_that("balanced treatment groups keep one index vector per group", {
   d <- data.frame(tr = c(0, 1, 0, 1), x = c("a", "a", "b", "b"))
   m <- quiet(cem("tr", d))
