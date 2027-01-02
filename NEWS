@@ -1,4 +1,4 @@
-NEWS in CEM version 1.1.34
+NEWS in CEM version 1.1.35
 * this version was prepared with the assistance of Claude (Anthropic),
   through Claude Code, for bug fixing, the new features listed below
   and the conversion of the vignette
@@ -21,6 +21,19 @@ NEWS in CEM version 1.1.34
   length". It also gives clear errors when `data' is not the data set
   of the matching solution, and no longer fails when only one variable
   can be relaxed
+* att() with model="linear-RE": the standard error of the estimate is
+  now the one of the random effects model. It was multiplied by a
+  factor smaller than one, which made it far too small and the
+  p-values far too significant: on the LaLonde data of the examples
+  the standard error goes from 106 to 695 (the linear model gives 612).
+  Results obtained with this model in previous versions should be
+  checked. Thanks to Charles Coverdale (GitHub pull request #30)
+* cem() and the other functions with the `grouping' argument: when
+  none of the values listed in the grouping of a variable is present
+  in the data, the variable is left as it is. All its values were
+  collapsed into a single category, so that the variable was ignored
+  in the matching without any notice. Thanks to SufianTA (GitHub pull
+  request #29)
 * levels of a factor treatment variable without observations (e.g.
   after subsetting a study with three arms) are no longer considered
   as treatment groups: cem() drops them with a message. It returned no

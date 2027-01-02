@@ -261,7 +261,7 @@ and load the new version of the package with
 library(cem)
 ```
 
-## What is New in Version 1.1.34 {#s-news}
+## What is New in Version 1.1.35 {#s-news}
 
 This version of the package fixes several problems and adds some new
 features, which are described in this vignette where relevant:
@@ -287,11 +287,20 @@ features, which are described in this vignette where relevant:
   `imbalance` is now computed correctly (the multivariate measure was
   not affected), see Section
   [Basic Evaluation and Analysis of Unmatched Data](#s-basic);
+- the standard error reported by `att` for the linear model with random
+  effects (`model="linear-RE"`) was far too small in previous versions
+  and is now the one of the random effects model: results obtained
+  with this model should be checked, see Section
+  [Estimating the Causal Effect from `cem` output](#s-att). We thank
+  Charles Coverdale, who found and fixed this error;
 - the package no longer requires Tcl/Tk: the space of matching
   solutions produced by `imbspace` and `spacegraph` is now explored in
   the browser, through the `shiny` package, when these objects are
   plotted in an interactive session; see the help pages of
   `imbspace.plot` and `spacegraph`.
+
+We thank the users who reported problems and contributed fixes to this
+version through GitHub, in particular Charles Coverdale and SufianTA.
 
 The complete list of changes is in the file `NEWS` of the package.
 
@@ -779,7 +788,7 @@ mat5
 head(split(rownames(Le), mat5$k2k.sets), 3)
 ```
 
-## Estimating the Causal Effect from `cem` output
+## Estimating the Causal Effect from `cem` output {#s-att}
 
 Using the output from `cem`, we can estimate SATT via the
 `att` function.  The simplest approach requires a weighted

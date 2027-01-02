@@ -7,7 +7,7 @@ CEM: Software for Coarsened Exact Matching
 - Gary King (Institute for Quantitative Social Science, Harvard University, Cambridge MA, USA; <https://GKing.harvard.edu/>, king@harvard.edu)
 - Giuseppe Porro (DiDEC Dipartimento di Diritto, Economia e Culture, Università dell'Insubria, Como, Italy; giuseppe.porro@uninsubria.it)
 
-Version 1.1.34 – January 01, 2027
+Version 1.1.35 – January 02, 2027
 
 - [1 Introduction](#1-introduction)
 - [2 Setup](#2-setup)
@@ -15,7 +15,7 @@ Version 1.1.34 – January 01, 2027
   - [2.2 Installation](#sec-install)
   - [2.3 Loading CEM](#sec-load)
   - [2.4 Updating CEM](#24-updating-cem)
-  - [2.5 What is New in Version 1.1.34](#s-news)
+  - [2.5 What is New in Version 1.1.35](#s-news)
 - [3 A User’s Guide](#3-a-users-guide)
   - [3.1 Basic Evaluation and Analysis of Unmatched Data](#s-basic)
   - [3.2 Coarsened Exact Matching](#sec-cem)
@@ -24,8 +24,7 @@ Version 1.1.34 – January 01, 2027
   - [3.3 Progressive coarsening](#33-progressive-coarsening)
   - [3.4 Restricting the Matching Solution to a $k$-to-$k$
     Match](#s-k2k)
-  - [3.5 Estimating the Causal Effect from `cem`
-    output](#35-estimating-the-causal-effect-from-cem-output)
+  - [3.5 Estimating the Causal Effect from `cem` output](#s-att)
     - [3.5.1 Treatments with More than Two Levels](#s-multi)
     - [3.5.2 Survival Outcomes: the Cox Model](#s-cox)
   - [3.6 Matching and Missing Data](#s-mv)
@@ -273,7 +272,7 @@ library(cem)
 
 <a name="s-news"></a>
 
-## 2.5 What is New in Version 1.1.34
+## 2.5 What is New in Version 1.1.35
 
 This version of the package fixes several problems and adds some new
 features, which are described in this vignette where relevant:
@@ -301,11 +300,20 @@ features, which are described in this vignette where relevant:
   `imbalance` is now computed correctly (the multivariate measure was
   not affected), see Section [Basic Evaluation and Analysis of Unmatched
   Data](#s-basic);
+- the standard error reported by `att` for the linear model with random
+  effects (`model="linear-RE"`) was far too small in previous versions
+  and is now the one of the random effects model: results obtained with
+  this model should be checked, see Section [Estimating the Causal
+  Effect from `cem` output](#s-att). We thank Charles Coverdale, who
+  found and fixed this error;
 - the package no longer requires Tcl/Tk: the space of matching solutions
   produced by `imbspace` and `spacegraph` is now explored in the
   browser, through the `shiny` package, when these objects are plotted
   in an interactive session; see the help pages of `imbspace.plot` and
   `spacegraph`.
+
+We thank the users who reported problems and contributed fixes to this
+version through GitHub, in particular Charles Coverdale and SufianTA.
 
 The complete list of changes is in the file `NEWS` of the package.
 
@@ -1453,6 +1461,8 @@ head(split(rownames(Le), mat5$k2k.sets), 3)
     $`3`
     [1] "16210" "16525" "16542"
 
+<a name="s-att"></a>
+
 ## 3.5 Estimating the Causal Effect from `cem` output
 
 Using the output from `cem`, we can estimate SATT via the `att`
@@ -1567,8 +1577,8 @@ att(mat, re78 ~ treated + re74 , data = LL, model="linear-RE")
 
     Linear random effect model on CEM matched data:
 
-    SATT point estimate: 552.448961 (p.value=0.000000)
-    95% conf. interval: [364.067068, 740.830853]
+    SATT point estimate: 552.448961 (p.value=0.379543)
+    95% conf. interval: [-679.750345, 1784.648267]
 
 - `logistic` or `logit` for dichotomous response variable[^5], for
   homogeneous treatment effect.
@@ -1628,8 +1638,8 @@ att(mat, re78 ~ treated + re74 , data = LL, model="linear-RE", extra=TRUE)
 
     Linear random effect model with extrapolation:
 
-    SATT point estimate: 902.087484 (p.value=0.000000)
-    95% conf. interval: [816.567245, 987.607724]
+    SATT point estimate: 902.087484 (p.value=0.053254)
+    95% conf. interval: [-12.653566, 1816.828534]
 
 ``` r
 att(mat, re78 ~ treated + re74 , data = LL, model="rf", extra=TRUE)
