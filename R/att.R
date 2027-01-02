@@ -392,7 +392,6 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000,
      rownames(random.all) <- c("Estimate", "Std. Error", "DF", "t value", "p-value")
 	 w.coef <- apply(rand.cf, 2, function(x) weighted.mean( x, w=ww[cf.idx]))
      random.all["Estimate", ] <- w.coef
-	 random.all["Std. Error",] <-  random.all["Std. Error",]*sqrt(sum(ww^2)/sum(ww)^2)
      random.all["t value",] <-  random.all["Estimate",]/random.all["Std. Error",]
      random.all["p-value",] <-  2*pnorm(-abs(random.all["t value",]))
 	 att.model <- random.all
@@ -415,7 +414,6 @@ function (obj, formula, data, model="linear", extrapolate=FALSE,ntree=2000,
     rownames(random.cem) <- c("Estimate", "Std. Error", "DF", "t value", "p-value")
 	w.coef <- apply(rand.cf, 2, function(x) weighted.mean( x, w=ww[cf.idx]))
     random.cem["Estimate", ] <- w.coef
-	random.cem["Std. Error",] <-  random.cem["Std. Error",]*sqrt(sum(ww^2)/sum(ww)^2)
     random.cem["t value",] <-  random.cem["Estimate",]/random.cem["Std. Error",]
     random.cem["p-value",] <-  2*pnorm(-abs(random.cem["t value",]))
     ranef.cem <- random.effects(rand.cem)

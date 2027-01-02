@@ -136,3 +136,15 @@ test_that("the Cox model does not need the survival package attached", {
                 "package:survival" %in% search())
 })
 
+
+test_that("the standard error of the linear-RE model is the one of lme()", {
+  data(LL, package = "cem")
+  m <- quiet(cem("treated", LL, drop = "re78"))
+  a <- quiet(att(m, re78 ~ treated, data = LL, model = "linear-RE"))
+  d <- LL[m$matched, ]
+  d$strata <- factor(m$mstrata[m$matched])
+  l <- nlme::lme(re78 ~ treated, data = d, random = ~ treated | strata,
+                 control = nlme::lmeControl(maxIter = 1000, opt = "optim"))
+  se <- summary(l)$tTable["treated", "Std.Error"]
+  expect_equal(unname(a$att.model["Std. Error", "treated"]), se, tolerance = 1e-3)
+})
